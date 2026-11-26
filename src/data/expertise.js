@@ -1,0 +1,58 @@
+export const expertiseItems = [
+  {
+    number: '01',
+    title: 'Brand Identity',
+    category: 'Branding',
+    description: 'Cohesive visual systems and positioning that make ambitious brands unforgettable.',
+    icon: 'layers',
+  },
+  {
+    number: '02',
+    title: 'Social & Content',
+    category: 'Social Media',
+    description: 'High-retention storytelling and editorial calendars built for modern feeds.',
+    icon: 'megaphone',
+  },
+  {
+    number: '03',
+    title: 'Google Ads',
+    category: 'Performance',
+    description: 'High-intent search, shopping, and YouTube campaigns engineered for ROAS.',
+    icon: 'google',
+  },
+  {
+    number: '04',
+    title: 'Meta Ads',
+    category: 'Performance',
+    description: 'Full-funnel creative testing and paid social scaling across Instagram and Facebook.',
+    icon: 'meta',
+  },
+  {
+    number: '05',
+    title: 'Web Experiences',
+    category: 'Development',
+    description: 'Conversion-focused websites and storefronts built for speed, craft, and scale.',
+    icon: 'laptop',
+  },
+  {
+    number: '06',
+    title: 'Search & SEO',
+    category: 'Growth',
+    description: 'Technical SEO and authority content that compound organic visibility globally.',
+    icon: 'search',
+  },
+  {
+    number: '07',
+    title: 'WhatsApp & Leads',
+    category: 'Automation',
+    description: 'Automated qualification flows that turn instant inquiries into booked revenue.',
+    icon: 'messageCircle',
+  },
+  {
+    number: '08',
+    title: 'Video & AI',
+    category: 'Creative',
+    description: 'Studio-grade motion, UGC direction, and AI-accelerated creative production.',
+    icon: 'playCircle',
+  },
+];
