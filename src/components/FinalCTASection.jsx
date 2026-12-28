@@ -80,7 +80,7 @@ export default function FinalCTASection() {
         >
           {/* Main Outline Path */}
           <path
-            d="M 180 20 L 960 20 L 1020 38 L 1090 38 C 1125 50, 1145 70, 1150 100 L 1150 560 C 1145 595, 1120 625, 1080 635 L 200 635 L 140 610 C 105 598, 75 575, 60 535 L 60 120 C 65 75, 100 35, 140 22 Z"
+            d="M 180 20 L 960 20 L 1020 19 L 1090 38 C 1125 50, 1145 70, 1150 100 L 1150 560 C 1145 595, 1120 625, 1080 635 L 200 635 L 140 610 C 105 598, 75 575, 60 535 L 60 120 C 65 75, 100 35, 140 22 Z"
             stroke="#EAEAEA"
             strokeWidth="1.5"
             vectorEffect="non-scaling-stroke"

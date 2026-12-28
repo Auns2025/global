@@ -1,12 +1,20 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { ArrowRight, Lock, ChevronDown, Check, AlertCircle } from 'lucide-react';
+import React, { useState, useRef, useEffect, useId } from 'react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { ArrowRight, Lock, ChevronDown, Check, AlertCircle, User, Mail, MessageSquare } from 'lucide-react';
 import LiquidButton from './LiquidButton';
+import InternationalPhoneInput from './InternationalPhoneInput';
+
+gsap.registerPlugin(ScrollTrigger);
 
 export default function ConsultationSection() {
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
+    phoneE164: '',
+    phoneIso: 'AE',
+    phoneValid: false,
     countryCode: '+971',
     budget: '',
     message: '',
@@ -20,6 +28,8 @@ export default function ConsultationSection() {
   const [mobileCountryDropdownOpen, setMobileCountryDropdownOpen] = useState(false);
   const countryDropdownRef = useRef(null);
   const mobileCountryDropdownRef = useRef(null);
+  const mobileCardRef = useRef(null);
+  const skylineClipId = `consult-skyline-clip-${useId().replace(/[^a-zA-Z0-9-_]/g, '')}`;
 
   const countries = [
     { code: '+971', name: 'UAE', flag: '🇦🇪' },
@@ -44,6 +54,64 @@ export default function ConsultationSection() {
     }
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
+  }, []);
+
+  // Subtle mobile/tablet entrance animation (respects prefers-reduced-motion)
+  useEffect(() => {
+    const el = mobileCardRef.current;
+    if (!el || typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    if (window.innerWidth >= 1024) return;
+
+    const ctx = gsap.context(() => {
+      const introItems = el.querySelectorAll('[data-mob-intro]');
+      const benefits = el.querySelectorAll('[data-mob-benefit]');
+      const skyline = el.querySelector('[data-mob-skyline]');
+      const formWrap = el.querySelector('[data-mob-form]');
+
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: el,
+          start: 'top 86%',
+          once: true,
+        },
+      });
+
+      if (introItems.length) {
+        tl.fromTo(
+          introItems,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.55, stagger: 0.08, ease: 'power3.out', clearProps: 'transform,opacity' },
+          0
+        );
+      }
+      if (benefits.length) {
+        tl.fromTo(
+          benefits,
+          { opacity: 0, x: -12 },
+          { opacity: 1, x: 0, duration: 0.45, stagger: 0.08, ease: 'power2.out', clearProps: 'transform,opacity' },
+          0.2
+        );
+      }
+      if (skyline) {
+        tl.fromTo(
+          skyline,
+          { opacity: 0, y: 16 },
+          { opacity: 1, y: 0, duration: 0.65, ease: 'power2.out', clearProps: 'transform,opacity' },
+          0.22
+        );
+      }
+      if (formWrap) {
+        tl.fromTo(
+          formWrap,
+          { opacity: 0, y: 18 },
+          { opacity: 1, y: 0, duration: 0.55, ease: 'power2.out', clearProps: 'transform,opacity' },
+          0.32
+        );
+      }
+    }, el);
+
+    return () => ctx.revert();
   }, []);
 
   const handleChange = (e) => {
@@ -72,8 +140,8 @@ export default function ConsultationSection() {
     } else if (field === 'phone') {
       if (!formData.phone.trim()) {
         err = 'Phone number is required';
-      } else if (!/^[0-9\s-]{7,15}$/.test(formData.phone.trim())) {
-        err = 'Please enter a valid phone number';
+      } else if (!formData.phoneValid && !/^[0-9\s().+-]{7,18}$/.test(formData.phone.trim())) {
+        err = 'Please enter a valid international phone number';
       }
     } else if (field === 'message' && !formData.message.trim()) {
       err = 'Please tell us about your project';
@@ -83,7 +151,7 @@ export default function ConsultationSection() {
     return err;
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const nameErr = validateField('name');
     const emailErr = validateField('email');
@@ -102,19 +170,47 @@ export default function ConsultationSection() {
     }
 
     setLoading(true);
-    // Simulate high-end agency form submission
-    setTimeout(() => {
-      setLoading(false);
+    try {
+      const ctx = {
+        page_url: window.location.pathname + window.location.search,
+        referrer: document.referrer || '',
+        utm_source: new URLSearchParams(window.location.search).get('utm_source') || '',
+        utm_medium: new URLSearchParams(window.location.search).get('utm_medium') || '',
+        utm_campaign: new URLSearchParams(window.location.search).get('utm_campaign') || '',
+      };
+      const res = await fetch('/api/public/leads', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: formData.name.trim(),
+          email: formData.email.trim(),
+          phone: formData.phoneE164 || `${formData.countryCode} ${formData.phone.trim()}`.trim(),
+          phone_iso_code: formData.phoneIso || 'AE',
+          phone_country_code: formData.countryCode || '+971',
+          budget: formData.budget || '',
+          message: formData.message.trim(),
+          source_page: window.location.pathname || '/',
+          ...ctx,
+        }),
+      });
+      if (!res.ok) throw new Error('Submission failed');
       setSubmitted(true);
       setFormData({
         name: '',
         email: '',
         phone: '',
+        phoneE164: '',
+        phoneIso: 'AE',
+        phoneValid: false,
         countryCode: '+971',
         budget: '',
         message: '',
       });
-    }, 700);
+    } catch {
+      setErrors((prev) => ({ ...prev, message: 'Unable to submit right now. Please try WhatsApp or email.' }));
+    } finally {
+      setLoading(false);
+    }
   };
 
   const benefitPoints = [
@@ -141,7 +237,7 @@ export default function ConsultationSection() {
           />
 
           {/* Left Column Content - Positioned with exact proportions */}
-          <div className="absolute top-[14%] xl:top-[17.5%] left-[6.8%] w-[35%] max-w-[480px] z-10 flex flex-col pointer-events-auto">
+          <div className="absolute top-[14%] xl:top-[17.5%] left-[6.8%] w-[35%] max-w-[480px] z-10 flex flex-col pointer-events-auto select-text">
             {/* Small Eyebrow Heading */}
             <div className="flex items-center gap-2.5 mb-2.5 xl:mb-3.5">
               <span className="w-5 h-[2px] bg-[#FF4D0A] rounded-full inline-block" />
@@ -265,67 +361,23 @@ export default function ConsultationSection() {
                     >
                       Phone Number <span className="text-[#FF4D0A]">*</span>
                     </label>
-                    <div className="relative flex items-center">
-                      {/* Interactive Country Selector */}
-                      <div ref={countryDropdownRef} className="absolute left-3.5 z-20">
-                        <button
-                          type="button"
-                          onClick={() => setCountryDropdownOpen(!countryDropdownOpen)}
-                          className="flex items-center gap-1.5 text-[#111111] font-semibold text-[13px] xl:text-[14px] hover:opacity-80 transition-opacity cursor-pointer"
-                        >
-                          {/* UAE Flag SVG */}
-                          <svg
-                            viewBox="0 0 24 16"
-                            className="w-5 h-3.5 rounded-[2px] shadow-xs flex-shrink-0"
-                            aria-hidden="true"
-                          >
-                            <rect x="0" y="0" width="6" height="16" fill="#FF0000" />
-                            <rect x="6" y="0" width="18" height="5.33" fill="#00732F" />
-                            <rect x="6" y="5.33" width="18" height="5.34" fill="#FFFFFF" />
-                            <rect x="6" y="10.67" width="18" height="5.33" fill="#000000" />
-                          </svg>
-                          <ChevronDown className="w-3 h-3 text-[#666666]" />
-                          <span className="text-[#111111] ml-0.5">{formData.countryCode}</span>
-                          <span className="h-4 w-[1px] bg-[#D1D5DB] ml-1 inline-block" />
-                        </button>
-
-                        {/* Country Dropdown Menu */}
-                        {countryDropdownOpen && (
-                          <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-neutral-200 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-150">
-                            {countries.map((c) => (
-                              <button
-                                key={c.code}
-                                type="button"
-                                onClick={() => {
-                                  setFormData((prev) => ({ ...prev, countryCode: c.code }));
-                                  setCountryDropdownOpen(false);
-                                }}
-                                className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-neutral-50 text-[13px] text-[#111111]"
-                              >
-                                <span className="flex items-center gap-2">
-                                  <span>{c.flag}</span>
-                                  <span>{c.name}</span>
-                                </span>
-                                <span className="text-[#666666] font-medium">{c.code}</span>
-                              </button>
-                            ))}
-                          </div>
-                        )}
-                      </div>
-
-                      <input
-                        id="desktop-phone"
-                        type="tel"
-                        name="phone"
-                        value={formData.phone}
-                        onChange={handleChange}
-                        onBlur={() => handleBlur('phone')}
-                        placeholder="50 123 4567"
-                        className={`w-full h-[50px] xl:h-[58px] pl-[118px] pr-4 rounded-[12px] border ${
-                          errors.phone && touched.phone ? 'border-red-500 bg-red-50/20' : 'border-[#D1D5DB] bg-white'
-                        } text-[#111111] placeholder:text-[#9CA3AF] text-[14px] xl:text-[15px] focus:outline-none focus:border-[#FF4D0A] focus:ring-3 focus:ring-[#FF4D0A]/10 transition-all shadow-2xs`}
-                      />
-                    </div>
+                    <InternationalPhoneInput
+                      value={formData.phone}
+                      defaultCountry={formData.phoneIso}
+                      hasError={Boolean(errors.phone && touched.phone)}
+                      onBlur={() => handleBlur('phone')}
+                      onChange={(info) => {
+                        setFormData((prev) => ({
+                          ...prev,
+                          phone: info.raw,
+                          phoneE164: info.e164,
+                          phoneIso: info.isoCode,
+                          phoneValid: info.valid,
+                          countryCode: info.dialCode,
+                        }));
+                        if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+                      }}
+                    />
                     {errors.phone && touched.phone && (
                       <p className="text-red-500 text-[11px] xl:text-[12px] mt-1 flex items-center gap-1">
                         <AlertCircle className="w-3 h-3" /> {errors.phone}
@@ -455,31 +507,56 @@ export default function ConsultationSection() {
         </div>
 
         {/* ============================================================ */}
-        {/* MOBILE & TABLET LAYOUT (< 1024px): Stacked & Fully Responsive */}
+        {/* MOBILE & TABLET LAYOUT (< 1024px): Curved Skyline + Editorial Form */}
         {/* ============================================================ */}
-        <div className="block lg:hidden relative bg-white rounded-[24px] sm:rounded-[36px] border border-[#EAEAEA] shadow-[0_20px_60px_rgba(0,0,0,0.06)] overflow-hidden p-4 min-[380px]:p-6 sm:p-10">
-          {/* Top Left Content */}
-          <div className="mb-6">
-            <div className="flex items-center gap-2.5 mb-3">
-              <span className="w-5 h-[2px] bg-[#FF4D0A] rounded-full inline-block" />
-              <span className="text-[#FF4D0A] font-bold text-[12px] sm:text-[13px] tracking-[0.16em] uppercase">
-                LET'S TALK
+        <div
+          ref={mobileCardRef}
+          className="block lg:hidden relative max-w-[660px] mx-auto bg-[#FDFBF8] rounded-[28px] sm:rounded-[34px] border border-[#EDE7DF] shadow-[0_24px_64px_rgba(17,17,17,0.06)] overflow-hidden"
+        >
+          {/* Decorative Soft Pale-Peach Architectural Shapes in Upper Background */}
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -top-12 -right-12 w-[260px] sm:w-[360px] h-[300px] sm:h-[380px] rounded-full opacity-75"
+            style={{
+              background:
+                'radial-gradient(circle at 65% 35%, rgba(252, 224, 204, 0.75) 0%, rgba(253, 241, 232, 0.35) 55%, transparent 80%)',
+            }}
+          />
+
+          {/* AREA A — Introductory Content */}
+          <div className="relative z-20 px-4 min-[375px]:px-5 sm:px-8 pt-6 sm:pt-9 pb-2">
+            {/* Eyebrow */}
+            <div data-mob-intro className="flex items-center gap-2.5 mb-2.5 sm:mb-3">
+              <span className="w-5 h-[2px] bg-[#FF4D0A] rounded-full inline-block" aria-hidden="true" />
+              <span className="text-[#FF4D0A] font-bold text-[11.5px] sm:text-[13px] tracking-[0.18em] uppercase">
+                LET&apos;S TALK
               </span>
             </div>
 
-            <h2 className="text-[28px] min-[380px]:text-[32px] sm:text-[40px] font-extrabold text-[#111111] leading-[1.1] tracking-[-0.03em] mb-4">
-              Get a Free Consultation
+            {/* Two-Line Editorial Headline */}
+            <h2
+              data-mob-intro
+              className="text-[32px] min-[360px]:text-[36px] min-[400px]:text-[39px] sm:text-[46px] font-extrabold text-[#111111] leading-[1.06] tracking-[-0.03em] mb-3 sm:mb-4"
+            >
+              Get a Free
+              <br />
+              Consultation
             </h2>
 
-            <p className="text-[#666666] text-[14px] sm:text-[16px] leading-[1.65] font-normal mb-6">
+            {/* Supporting Description */}
+            <p
+              data-mob-intro
+              className="text-[#555555] text-[14px] min-[375px]:text-[14.5px] sm:text-[16px] leading-[1.58] font-normal max-w-[340px] sm:max-w-[440px] mb-5 sm:mb-6"
+            >
               Share your requirements and our team will get in touch with a tailored plan for your business.
             </p>
 
-            <ul className="space-y-3 mb-6">
+            {/* Three Benefits with Orange Vertical Strokes */}
+            <ul className="space-y-2.5 sm:space-y-3 relative z-20 max-w-[65%] min-[400px]:max-w-[60%]">
               {benefitPoints.map((point, idx) => (
-                <li key={idx} className="flex items-center gap-3">
-                  <span className="w-[3px] h-[18px] bg-[#FF4D0A] rounded-full flex-shrink-0" />
-                  <span className="text-[#111111] font-bold text-[14.5px] sm:text-[16px]">
+                <li key={idx} data-mob-benefit className="flex items-center gap-2.5 sm:gap-3">
+                  <span className="w-[3px] h-[16px] sm:h-[18px] bg-[#FF4D0A] rounded-full flex-shrink-0" aria-hidden="true" />
+                  <span className="text-[#111111] font-bold text-[13.5px] min-[375px]:text-[14.5px] sm:text-[16px] leading-snug">
                     {point}
                   </span>
                 </li>
@@ -487,17 +564,83 @@ export default function ConsultationSection() {
             </ul>
           </div>
 
-          {/* Decorative Skyline Visual on Mobile / Tablet (from approved design.jpg) */}
-          <div className="relative w-full h-40 min-[380px]:h-48 sm:h-64 rounded-2xl overflow-hidden mb-6 sm:mb-8 border border-neutral-100 shadow-xs">
-            <img
-              src="/images/design.jpg"
-              alt="Dubai Skyline"
-              className="w-full h-full object-cover object-left-bottom"
-            />
+          {/* AREA B — Curved Dubai Skyline Composition (Burj Khalifa on Right) */}
+          <div
+            data-mob-skyline
+            className="relative w-full h-[225px] min-[375px]:h-[250px] sm:h-[310px] -mt-20 min-[375px]:-mt-24 sm:-mt-32 pointer-events-none select-none overflow-hidden"
+          >
+            {/* Responsive Normalized SVG ClipPath (scales cleanly across all mobile/tablet widths) */}
+            <svg width="0" height="0" className="absolute" aria-hidden="true">
+              <defs>
+                <clipPath id={skylineClipId} clipPathUnits="objectBoundingBox">
+                  <path d="M 0 0.88 C 0.28 0.76, 0.62 0.42, 1 0.0 L 1 0.68 C 0.72 0.96, 0.36 0.94, 0 0.88 Z" />
+                </clipPath>
+              </defs>
+            </svg>
+
+            {/* Pale Peach Background Sweeping Curve */}
+            <svg
+              viewBox="0 0 400 220"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full z-0"
+              aria-hidden="true"
+            >
+              <path
+                d="M 0 192 C 115 162, 245 88, 400 0 L 400 220 L 0 220 Z"
+                fill="#FCE8DA"
+                opacity="0.72"
+              />
+            </svg>
+
+            {/* Standalone Dubai Skyline Asset Clipped to Curved Wave */}
+            <div
+              className="absolute inset-0 w-full h-full z-10 overflow-hidden"
+              style={{
+                clipPath: `url(#${skylineClipId})`,
+                WebkitClipPath: `url(#${skylineClipId})`,
+              }}
+            >
+              <img
+                src="/images/burj_khalifa.jpg"
+                alt="Dubai Skyline featuring Burj Khalifa"
+                className="w-[120%] max-w-none h-full object-cover object-[50%_18%] translate-x-[4%]"
+              />
+              {/* Subtle warm golden-hour tint matching reference */}
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-r from-[#FDF6EE]/75 via-transparent to-[#FFB87A]/10"
+              />
+            </div>
+
+            {/* Smooth Orange Curved Accent & Seamless White Form Transition */}
+            <svg
+              viewBox="0 0 400 220"
+              preserveAspectRatio="none"
+              className="absolute inset-0 w-full h-full z-20"
+              aria-hidden="true"
+            >
+              <defs>
+                <linearGradient id={`${skylineClipId}-orange`} x1="0%" y1="0%" x2="100%" y2="0%">
+                  <stop offset="0%" stopColor="#FF7A28" />
+                  <stop offset="55%" stopColor="#FF5500" />
+                  <stop offset="100%" stopColor="#FF6B1A" />
+                </linearGradient>
+              </defs>
+              {/* Smooth Orange Crescent Wave near bottom-left */}
+              <path
+                d="M 0 198 C 58 158, 128 160, 195 186 C 142 184, 72 192, 0 212 Z"
+                fill={`url(#${skylineClipId}-orange)`}
+              />
+              {/* White Form Base Flowing Out of the Curved Skyline */}
+              <path
+                d="M 0 206 C 100 174, 175 188, 255 194 C 325 199, 370 178, 400 148 L 400 220 L 0 220 Z"
+                fill="#FFFFFF"
+              />
+            </svg>
           </div>
 
-          {/* Form Area on Mobile / Tablet */}
-          <div>
+          {/* AREA C — Consultation Form (Flows seamlessly out of the white curve) */}
+          <div data-mob-form className="relative z-20 bg-white px-4 min-[375px]:px-5 sm:px-8 pt-2 sm:pt-3 pb-7 sm:pb-10">
             {submitted ? (
               <div className="p-6 sm:p-8 text-center bg-[#FFF8F5] rounded-2xl border border-[#FFE2D6]">
                 <div className="w-14 h-14 bg-[#FF4D0A] rounded-full flex items-center justify-center mx-auto mb-4 text-white shadow-md">
@@ -516,7 +659,7 @@ export default function ConsultationSection() {
                 </button>
               </div>
             ) : (
-              <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              <form onSubmit={handleSubmit} className="space-y-3.5 sm:space-y-4" noValidate>
                 {/* Your Name * */}
                 <div>
                   <label
@@ -525,18 +668,25 @@ export default function ConsultationSection() {
                   >
                     Your Name <span className="text-[#FF4D0A]">*</span>
                   </label>
-                  <input
-                    id="mobile-name"
-                    type="text"
-                    name="name"
-                    value={formData.name}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur('name')}
-                    placeholder="Enter your name"
-                    className={`w-full h-[52px] sm:h-[54px] px-4 rounded-[12px] border ${
-                      errors.name && touched.name ? 'border-red-500 bg-red-50/20' : 'border-[#D1D5DB] bg-white'
-                    } text-[#111111] placeholder:text-[#9CA3AF] text-[14.5px] sm:text-[15px] focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/10 transition-all`}
-                  />
+                  <div className="relative flex items-center">
+                    <User
+                      className="w-[18px] h-[18px] text-[#8E95A2] absolute left-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="mobile-name"
+                      type="text"
+                      name="name"
+                      autoComplete="name"
+                      value={formData.name}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('name')}
+                      placeholder="Enter your name"
+                      className={`w-full min-h-[46px] h-[48px] sm:h-[52px] pl-10 pr-4 rounded-[12px] border ${
+                        errors.name && touched.name ? 'border-red-500 bg-red-50/20' : 'border-[#D6D9DF] bg-white'
+                      } text-[#111111] placeholder:text-[#9CA3AF] text-[16px] focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/15 transition-all`}
+                    />
+                  </div>
                   {errors.name && touched.name && (
                     <p className="text-red-500 text-[12px] mt-1">{errors.name}</p>
                   )}
@@ -550,132 +700,102 @@ export default function ConsultationSection() {
                   >
                     Corporate Email <span className="text-[#FF4D0A]">*</span>
                   </label>
-                  <input
-                    id="mobile-email"
-                    type="email"
-                    name="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur('email')}
-                    placeholder="name@company.com"
-                    className={`w-full h-[52px] sm:h-[54px] px-4 rounded-[12px] border ${
-                      errors.email && touched.email ? 'border-red-500 bg-red-50/20' : 'border-[#D1D5DB] bg-white'
-                    } text-[#111111] placeholder:text-[#9CA3AF] text-[14.5px] sm:text-[15px] focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/10 transition-all`}
-                  />
+                  <div className="relative flex items-center">
+                    <Mail
+                      className="w-[18px] h-[18px] text-[#8E95A2] absolute left-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="mobile-email"
+                      type="email"
+                      inputMode="email"
+                      autoComplete="email"
+                      name="email"
+                      value={formData.email}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('email')}
+                      placeholder="name@company.com"
+                      className={`w-full min-h-[46px] h-[48px] sm:h-[52px] pl-10 pr-4 rounded-[12px] border ${
+                        errors.email && touched.email ? 'border-red-500 bg-red-50/20' : 'border-[#D6D9DF] bg-white'
+                      } text-[#111111] placeholder:text-[#9CA3AF] text-[16px] focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/15 transition-all`}
+                    />
+                  </div>
                   {errors.email && touched.email && (
                     <p className="text-red-500 text-[12px] mt-1">{errors.email}</p>
                   )}
                 </div>
 
-                {/* Phone Number * */}
-                <div>
-                  <label
-                    htmlFor="mobile-phone"
-                    className="block text-[13.5px] sm:text-[14px] font-bold text-[#111111] mb-1.5"
-                  >
-                    Phone Number <span className="text-[#FF4D0A]">*</span>
-                  </label>
-                  <div className="relative flex items-center">
-                    <div ref={mobileCountryDropdownRef} className="absolute left-3 z-20">
-                      <button
-                        type="button"
-                        onClick={() => setMobileCountryDropdownOpen(!mobileCountryDropdownOpen)}
-                        className="flex items-center gap-1.5 text-[#111111] font-semibold text-[13.5px] cursor-pointer focus:outline-none"
-                      >
-                        <svg
-                          viewBox="0 0 24 16"
-                          className="w-4 h-3 rounded-[2px] shadow-xs flex-shrink-0"
-                          aria-hidden="true"
-                        >
-                          <rect x="0" y="0" width="6" height="16" fill="#FF0000" />
-                          <rect x="6" y="0" width="18" height="5.33" fill="#00732F" />
-                          <rect x="6" y="5.33" width="18" height="5.34" fill="#FFFFFF" />
-                          <rect x="6" y="10.67" width="18" height="5.33" fill="#000000" />
-                        </svg>
-                        <ChevronDown className="w-3 h-3 text-[#666666]" />
-                        <span className="text-[#111111]">{formData.countryCode}</span>
-                        <span className="h-4 w-[1px] bg-[#D1D5DB] ml-0.5 inline-block" />
-                      </button>
-
-                      {/* Mobile Country Dropdown Menu */}
-                      {mobileCountryDropdownOpen && (
-                        <div className="absolute top-full left-0 mt-2 w-48 bg-white rounded-xl shadow-xl border border-neutral-200 py-1.5 z-30 animate-in fade-in zoom-in-95 duration-150">
-                          {countries.map((c) => (
-                            <button
-                              key={c.code}
-                              type="button"
-                              onClick={() => {
-                                setFormData((prev) => ({ ...prev, countryCode: c.code }));
-                                setMobileCountryDropdownOpen(false);
-                              }}
-                              className="w-full px-3 py-2 flex items-center justify-between text-left hover:bg-neutral-50 text-[13px] text-[#111111]"
-                            >
-                              <span className="flex items-center gap-2">
-                                <span>{c.flag}</span>
-                                <span>{c.name}</span>
-                              </span>
-                              <span className="text-[#666666] font-medium">{c.code}</span>
-                            </button>
-                          ))}
-                        </div>
-                      )}
-                    </div>
-                    <input
-                      id="mobile-phone"
-                      type="tel"
-                      name="phone"
-                      value={formData.phone}
-                      onChange={handleChange}
-                      onBlur={() => handleBlur('phone')}
-                      placeholder="50 123 4567"
-                      className={`w-full h-[52px] sm:h-[54px] pl-[105px] pr-4 rounded-[12px] border ${
-                        errors.phone && touched.phone ? 'border-red-500 bg-red-50/20' : 'border-[#D1D5DB] bg-white'
-                      } text-[#111111] placeholder:text-[#9CA3AF] text-[14.5px] sm:text-[15px] focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/10 transition-all`}
-                    />
-                  </div>
-                  {errors.phone && touched.phone && (
-                    <p className="text-red-500 text-[12px] mt-1">{errors.phone}</p>
-                  )}
-                </div>
-
-                {/* Monthly Budget */}
-                <div>
-                  <label
-                    htmlFor="mobile-budget"
-                    className="block text-[13.5px] sm:text-[14px] font-bold text-[#111111] mb-1.5"
-                  >
-                    Monthly Budget
-                  </label>
-                  <div className="relative">
-                    <select
-                      id="mobile-budget"
-                      name="budget"
-                      value={formData.budget}
-                      onChange={handleChange}
-                      className={`w-full h-[52px] sm:h-[54px] px-4 pr-10 rounded-[12px] border border-[#D1D5DB] bg-white text-[14.5px] sm:text-[15px] appearance-none focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/10 transition-all cursor-pointer ${
-                        formData.budget ? 'text-[#111111] font-medium' : 'text-[#6B7280]'
-                      }`}
+                {/* Phone Number * + Monthly Budget (stacked <390px, side-by-side >=390px) */}
+                <div className="grid grid-cols-1 min-[390px]:grid-cols-[1.24fr_1fr] gap-3.5 sm:gap-4">
+                  {/* Phone Number * */}
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="mobile-phone"
+                      className="block text-[13.5px] sm:text-[14px] font-bold text-[#111111] mb-1.5"
                     >
-                      <option value="" disabled>
-                        Select budget
-                      </option>
-                      <option value="under-5k" className="text-[#111111]">
-                        &lt; $5,000
-                      </option>
-                      <option value="5k-10k" className="text-[#111111]">
-                        $5,000 - $10,000
-                      </option>
-                      <option value="10k-25k" className="text-[#111111]">
-                        $10,000 - $25,000
-                      </option>
-                      <option value="25k-50k" className="text-[#111111]">
-                        $25,000 - $50,000
-                      </option>
-                      <option value="50k-plus" className="text-[#111111]">
-                        $50,000+
-                      </option>
-                    </select>
-                    <ChevronDown className="w-4 h-4 text-[#111111] absolute right-4 top-1/2 -translate-y-1/2 pointer-events-none" />
+                      Phone Number <span className="text-[#FF4D0A]">*</span>
+                    </label>
+                    <InternationalPhoneInput
+                      value={formData.phone}
+                      defaultCountry={formData.phoneIso}
+                      hasError={Boolean(errors.phone && touched.phone)}
+                      onBlur={() => handleBlur('phone')}
+                      onChange={(info) => {
+                        setFormData((prev) => ({
+                          ...prev,
+                          phone: info.raw,
+                          phoneE164: info.e164,
+                          phoneIso: info.isoCode,
+                          phoneValid: info.valid,
+                          countryCode: info.dialCode,
+                        }));
+                        if (errors.phone) setErrors((prev) => ({ ...prev, phone: '' }));
+                      }}
+                    />
+                    {errors.phone && touched.phone && (
+                      <p className="text-red-500 text-[12px] mt-1">{errors.phone}</p>
+                    )}
+                  </div>
+
+                  {/* Monthly Budget */}
+                  <div className="min-w-0">
+                    <label
+                      htmlFor="mobile-budget"
+                      className="block text-[13.5px] sm:text-[14px] font-bold text-[#111111] mb-1.5"
+                    >
+                      Monthly Budget
+                    </label>
+                    <div className="relative">
+                      <select
+                        id="mobile-budget"
+                        name="budget"
+                        value={formData.budget}
+                        onChange={handleChange}
+                        className={`w-full min-h-[46px] h-[48px] sm:h-[52px] px-2.5 sm:px-3.5 pr-7 sm:pr-9 rounded-[12px] border border-[#D6D9DF] bg-white text-[16px] appearance-none focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/15 transition-all cursor-pointer ${
+                          formData.budget ? 'text-[#111111] font-medium' : 'text-[#6B7280]'
+                        }`}
+                      >
+                        <option value="" disabled>
+                          Select budget
+                        </option>
+                        <option value="under-5k" className="text-[#111111]">
+                          &lt; $5,000
+                        </option>
+                        <option value="5k-10k" className="text-[#111111]">
+                          $5,000 - $10,000
+                        </option>
+                        <option value="10k-25k" className="text-[#111111]">
+                          $10,000 - $25,000
+                        </option>
+                        <option value="25k-50k" className="text-[#111111]">
+                          $25,000 - $50,000
+                        </option>
+                        <option value="50k-plus" className="text-[#111111]">
+                          $50,000+
+                        </option>
+                      </select>
+                      <ChevronDown className="w-4 h-4 text-[#111111] absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                    </div>
                   </div>
                 </div>
 
@@ -687,25 +807,31 @@ export default function ConsultationSection() {
                   >
                     Tell Us About Your Project <span className="text-[#FF4D0A]">*</span>
                   </label>
-                  <textarea
-                    id="mobile-message"
-                    name="message"
-                    rows={4}
-                    value={formData.message}
-                    onChange={handleChange}
-                    onBlur={() => handleBlur('message')}
-                    placeholder="What would you like to achieve?"
-                    className={`w-full h-[110px] sm:h-[120px] p-4 rounded-[12px] border ${
-                      errors.message && touched.message ? 'border-red-500 bg-red-50/20' : 'border-[#D1D5DB] bg-white'
-                    } text-[#111111] placeholder:text-[#9CA3AF] text-[14.5px] sm:text-[15px] resize-none focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/10 transition-all`}
-                  />
+                  <div className="relative">
+                    <MessageSquare
+                      className="w-[18px] h-[18px] text-[#8E95A2] absolute left-3.5 top-3.5 pointer-events-none"
+                      aria-hidden="true"
+                    />
+                    <textarea
+                      id="mobile-message"
+                      name="message"
+                      rows={4}
+                      value={formData.message}
+                      onChange={handleChange}
+                      onBlur={() => handleBlur('message')}
+                      placeholder="What would you like to achieve?"
+                      className={`w-full min-h-[104px] sm:min-h-[116px] pl-10 pr-4 py-3 rounded-[12px] border ${
+                        errors.message && touched.message ? 'border-red-500 bg-red-50/20' : 'border-[#D6D9DF] bg-white'
+                      } text-[#111111] placeholder:text-[#9CA3AF] text-[16px] resize-y focus:outline-none focus:border-[#FF4D0A] focus:ring-2 focus:ring-[#FF4D0A]/15 transition-all`}
+                    />
+                  </div>
                   {errors.message && touched.message && (
                     <p className="text-red-500 text-[12px] mt-1">{errors.message}</p>
                   )}
                 </div>
 
                 {/* Submit Button */}
-                <div className="pt-2">
+                <div className="pt-1.5">
                   <LiquidButton
                     type="submit"
                     disabled={loading}
@@ -714,7 +840,7 @@ export default function ConsultationSection() {
                     textColor="#FFFFFF"
                     activeTextColor="#FFFFFF"
                     borderColor="#FF4D0A"
-                    className="w-full h-[54px] sm:h-[58px] bg-gradient-to-r from-[#FF4D0A] to-[#FF6200] font-bold text-[15.5px] sm:text-[16px] tracking-wide shadow-[0_10px_25px_rgba(255,77,10,0.3)]"
+                    className="w-full h-[52px] sm:h-[56px] bg-gradient-to-r from-[#FF4D0A] to-[#FF6200] font-bold text-[16px] tracking-wide shadow-[0_12px_28px_rgba(255,77,10,0.3)]"
                     contentClassName="gap-2.5"
                   >
                     {loading ? (
@@ -730,7 +856,7 @@ export default function ConsultationSection() {
 
                 {/* Privacy Note */}
                 <div className="flex items-center justify-center gap-2 pt-1 text-[#666666] text-[12.5px] sm:text-[13px]">
-                  <Lock className="w-3.5 h-3.5 text-[#71717A] flex-shrink-0" />
+                  <Lock className="w-3.5 h-3.5 text-[#71717A] flex-shrink-0" aria-hidden="true" />
                   <span>No spam. Your information stays private.</span>
                 </div>
               </form>

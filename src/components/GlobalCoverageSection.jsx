@@ -197,7 +197,7 @@ export default function GlobalCoverageSection() {
         scrollTrigger: {
           trigger: containerRef.current || section,
           start: 'top 78%',
-          toggleActions: 'play none none reverse',
+          once: true,
         },
       });
 
@@ -246,7 +246,7 @@ export default function GlobalCoverageSection() {
             scrollTrigger: {
               trigger: section,
               start: 'top 78%',
-              toggleActions: 'play none none reverse',
+              once: true,
             },
           }
         );
@@ -324,9 +324,9 @@ export default function GlobalCoverageSection() {
   className="w-full h-full flex items-center justify-center will-change-transform"
 >
   <img
-    src="/images/burj_khalifa.jpg"
+    src="/images/circle.png"
     alt="Dubai Skyline and Burj Khalifa"
-    className="w-[65%] h-[65%] object-contain object-center"
+    className="w-[65%] h-[60%] mt-[15%] object-contain object-center"
   />
 </div>
             </div>

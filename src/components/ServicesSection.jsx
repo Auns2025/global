@@ -1,7 +1,4 @@
 import React, { useEffect, useRef, useState, useCallback } from 'react';
-import gsap from 'gsap';
-import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { useSectionTransition } from '../hooks/useSectionTransition';
 import LiquidButton from './LiquidButton';
 import {
   ArrowRight,
@@ -13,10 +10,6 @@ import {
   Users,
   Edit3,
 } from 'lucide-react';
-
-if (typeof window !== 'undefined') {
-  gsap.registerPlugin(ScrollTrigger);
-}
 
 /**
  * Optimizers Global — "Our Services" Section
@@ -38,8 +31,8 @@ const primaryServices = [
     title: 'WEB DEVELOPMENT',
     cardTitle: 'WEB\nDEVELOPMENT',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-05-web.webp',
-    imageJpg: '/images/services/gallery/service-05-web.jpg',
+    imageWebp: '/images/Modern Web Development Workspace.jpg',
+    imageJpg: '/images/Modern Web Development Workspace.jpg',
     imageAlt: 'Web development and engineering on laptop with code editor',
   },
   {
@@ -47,8 +40,8 @@ const primaryServices = [
     title: 'SOCIAL MEDIA',
     cardTitle: 'SOCIAL\nMEDIA',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-04-social.webp',
-    imageJpg: '/images/services/gallery/service-04-social.jpg',
+    imageWebp: '/images/Social Media Growth Workspace.jpg',
+    imageJpg: '/images/Social Media Growth Workspace.jpg',
     imageAlt: 'Social media management and viral creator content on mobile phone',
   },
   {
@@ -56,8 +49,8 @@ const primaryServices = [
     title: 'SEO & SEARCH',
     cardTitle: 'SEO &\nSEARCH',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-03-seo.webp',
-    imageJpg: '/images/services/gallery/service-03-seo.jpg',
+    imageWebp: '/images/SEO Search Marketing Workspace.jpg',
+    imageJpg: '/images/SEO Search Marketing Workspace.jpg',
     imageAlt: 'Search engine optimization analytics and compounding growth charts',
   },
   {
@@ -65,8 +58,8 @@ const primaryServices = [
     title: 'BRANDING & CREATIVITY',
     cardTitle: 'BRANDING &\nCREATIVITY',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-06-branding.webp',
-    imageJpg: '/images/services/gallery/service-06-branding.jpg',
+    imageWebp: '/images/Branding Creativity Studio Workspace.jpg',
+    imageJpg: '/images/Branding Creativity Studio Workspace.jpg',
     imageAlt: 'Brand identity design with Optimizers Global orange cards and Pantone swatches',
   },
   {
@@ -74,8 +67,8 @@ const primaryServices = [
     title: 'LOCAL SEO & GOOGLE BUSINESS PROFILE',
     cardTitle: 'LOCAL SEO &\nGOOGLE BUSINESS\nPROFILE',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-05-localseo.webp',
-    imageJpg: '/images/services/gallery/service-05-localseo.jpg',
+    imageWebp: '/images/Local SEO Growth Blueprint.jpg',
+    imageJpg: '/images/Local SEO Growth Blueprint.jpg',
     imageAlt: 'Smartphone displaying verified Google Business Profile for Optimizers Global in Dubai',
   },
   {
@@ -83,8 +76,8 @@ const primaryServices = [
     title: 'GOOGLE ADS',
     cardTitle: 'GOOGLE\nADS',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-02-performance.webp',
-    imageJpg: '/images/services/gallery/service-02-performance.jpg',
+    imageWebp: '/images/Google Ads Growth Dashboard Workspace.jpg',
+    imageJpg: '/images/Google Ads Growth Dashboard Workspace.jpg',
     imageAlt: 'Google Ads campaign optimization and high-intent PPC analytics on laptop',
   },
   {
@@ -92,8 +85,8 @@ const primaryServices = [
     title: 'META ADS',
     cardTitle: 'META\nADS',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-07-meta-ads.webp',
-    imageJpg: '/images/services/gallery/service-07-meta-ads.jpg',
+    imageWebp: '/images/Meta Ads Performance Workspace.jpg',
+    imageJpg: '/images/Meta Ads Performance Workspace.jpg',
     imageAlt: 'Meta advertising and scalable Facebook Instagram funnels on laptop',
   },
   {
@@ -101,8 +94,8 @@ const primaryServices = [
     title: 'TIKTOK ADS',
     cardTitle: 'TIKTOK\nADS',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-08-tiktok.webp',
-    imageJpg: '/images/services/gallery/service-08-tiktok.jpg',
+    imageWebp: '/images/TikTok Ads Business Growth Smartphone.jpg',
+    imageJpg: '/images/TikTok Ads Business Growth Smartphone.jpg',
     imageAlt: 'TikTok advertising and short-form viral social commerce on smartphone',
   },
   {
@@ -110,8 +103,8 @@ const primaryServices = [
     title: 'WHATSAPP MARKETING',
     cardTitle: 'WHATSAPP\nMARKETING',
     actionUrl: '#contact',
-    imageWebp: '/images/services/gallery/service-09-whatsapp.webp',
-    imageJpg: '/images/services/gallery/service-09-whatsapp.jpg',
+    imageWebp: '/images/WhatsApp Marketing Growth Workspace.jpg',
+    imageJpg: '/images/WhatsApp Marketing Growth Workspace.jpg',
     imageAlt: 'WhatsApp marketing automation and direct customer nurture on green phone',
   },
 ];
@@ -218,123 +211,6 @@ export default function ServicesSection() {
     }
     setTouchStartX(null);
   };
-
-  // Scroll transition layer (Pin + Cover + Dim + 3D Tilt + Heading Reveal)
-  useSectionTransition(sectionRef, { zIndex: 10, pinOut: true });
-
-  // Coordinated GSAP ScrollTrigger entrance
-  useEffect(() => {
-    const section = sectionRef.current;
-    if (!section) return;
-
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    if (prefersReducedMotion) return;
-
-    const ctx = gsap.context(() => {
-      // 1. Header Reveal
-      if (headerRef.current) {
-        gsap.fromTo(
-          headerRef.current.children,
-          { opacity: 0, y: 14 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            stagger: 0.08,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: headerRef.current,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 2. Annotations Reveal
-      const topAnnots = [annotLeftRef.current, annotRightRef.current].filter(Boolean);
-      if (topAnnots.length > 0) {
-        gsap.fromTo(
-          topAnnots,
-          { opacity: 0, scale: 0.9 },
-          {
-            opacity: 1,
-            scale: 1,
-            duration: 0.5,
-            stagger: 0.1,
-            ease: 'back.out(1.4)',
-            scrollTrigger: {
-              trigger: headerRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 3. Carousel Stage Reveal
-      if (carouselStageRef.current) {
-        gsap.fromTo(
-          carouselStageRef.current,
-          { opacity: 0, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.55,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: carouselStageRef.current,
-              start: 'top 82%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 4. Secondary Strip Reveal
-      if (secondaryRef.current) {
-        gsap.fromTo(
-          secondaryRef.current,
-          { opacity: 0, y: 12 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.5,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: secondaryRef.current,
-              start: 'top 88%',
-              once: true,
-            },
-          }
-        );
-      }
-
-      // 5. CTA Button Reveal
-      if (ctaRef.current) {
-        gsap.fromTo(
-          ctaRef.current,
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.45,
-            ease: 'power3.out',
-            scrollTrigger: {
-              trigger: ctaRef.current,
-              start: 'top 94%',
-              once: true,
-            },
-          }
-        );
-      }
-    }, sectionRef);
-
-    return () => ctx.revert();
-  }, []);
 
   return (
     <section
@@ -667,7 +543,7 @@ export default function ServicesSection() {
           </div>
 
           {/* 5 Pagination Dots (Matching reference.png) */}
-          <div className="flex items-center justify-center gap-2 mt-2 sm:mt-2.5">
+          <div className="flex items-center justify-center gap-0.5 mt-1 sm:mt-1.5">
             {[0, 1, 2, 3, 4].map((dotIdx) => {
               // In reference.png, activeIndex=4 (Local SEO) corresponds to the 1st active dot (index 0)
               const isDotActive = ((activeIndex - 4 + 5) % 5) === dotIdx;
@@ -679,12 +555,16 @@ export default function ServicesSection() {
                     setActiveIndex((4 + dotIdx) % total);
                   }}
                   aria-label={`Carousel page ${dotIdx + 1}`}
-                  className={`transition-all duration-300 rounded-full cursor-pointer focus:outline-hidden ${
-                    isDotActive
-                      ? 'w-2.5 h-2.5 bg-[#FF5500] shadow-xs'
-                      : 'w-2 h-2 bg-[#D5CDC2] hover:bg-[#A89E90]'
-                  }`}
-                />
+                  className="inline-flex items-center justify-center w-7 h-11 cursor-pointer focus:outline-hidden group"
+                >
+                  <span
+                    className={`block transition-all duration-300 rounded-full ${
+                      isDotActive
+                        ? 'w-2.5 h-2.5 bg-[#FF5500] shadow-xs'
+                        : 'w-2 h-2 bg-[#D5CDC2] group-hover:bg-[#A89E90]'
+                    }`}
+                  />
+                </button>
               );
             })}
           </div>
@@ -770,13 +650,6 @@ export default function ServicesSection() {
           </LiquidButton>
         </div>
       </div>
-
-      {/* Dim overlay animated when next section covers this section */}
-      <div
-        data-st-dim
-        aria-hidden="true"
-        className="absolute inset-0 bg-black opacity-0 pointer-events-none z-50"
-      />
     </section>
   );
 }

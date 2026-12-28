@@ -1,8 +1,26 @@
 import React from 'react';
 import { Phone, Mail, MapPin } from 'lucide-react';
+import { ABOUT_ROUTE, CONTACT_ROUTE, PRIVACY_ROUTE, TERMS_ROUTE, isLegalRoute, navigateTo } from '../utils/navigation';
 
 export default function Footer() {
   const currentYear = new Date().getFullYear();
+
+  const handleSectionLink = (e, hash) => {
+    if (typeof window !== 'undefined' && isLegalRoute(window.location.pathname)) {
+      e.preventDefault();
+      navigateTo(`/${hash}`);
+    }
+  };
+
+  const handlePrivacyClick = (e) => {
+    e.preventDefault();
+    navigateTo(PRIVACY_ROUTE);
+  };
+
+  const handleTermsClick = (e) => {
+    e.preventDefault();
+    navigateTo(TERMS_ROUTE);
+  };
 
   return (
     <footer
@@ -47,51 +65,17 @@ export default function Footer() {
         <div className="flex flex-col items-center text-center mb-8 sm:mb-10">
           <a
             href="#home"
-            className="inline-flex items-center gap-3 group focus:outline-none"
+            onClick={(e) => handleSectionLink(e, '#home')}
+            className="inline-flex items-center group focus:outline-none"
             aria-label="Optimizers Global LLC Home"
           >
-            {/* Official Logo Icon */}
-            <div className="w-10 h-10 sm:w-11 sm:h-11 relative flex items-center justify-center flex-shrink-0 transition-transform duration-300 group-hover:scale-105">
-              <svg viewBox="0 0 40 40" className="w-full h-full" fill="none" xmlns="http://www.w3.org/2000/svg">
-                {/* Outer Cyan Loop */}
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="16"
-                  stroke="#00C4D6"
-                  strokeWidth="3.2"
-                  strokeDasharray="68 25"
-                  strokeLinecap="round"
-                  transform="rotate(-45 20 20)"
-                />
-                {/* Inner Orange Loop */}
-                <circle
-                  cx="20"
-                  cy="20"
-                  r="10.5"
-                  stroke="#FF4D0A"
-                  strokeWidth="3.2"
-                  strokeDasharray="42 20"
-                  strokeLinecap="round"
-                  transform="rotate(135 20 20)"
-                />
-                {/* Center Accent Dot */}
-                <circle cx="20" cy="20" r="3.5" fill="#111111" />
-              </svg>
-            </div>
-
-            {/* Wordmark */}
-            <div className="flex items-baseline gap-1.5 text-[20px] sm:text-[24px] tracking-tight leading-none">
-              <span className="font-extrabold text-[#111111] group-hover:text-black transition-colors">
-                OPTIMIZERS
-              </span>
-              <span className="font-extrabold text-[#FF4D0A]">
-                GLOBAL
-              </span>
-              <span className="text-[9.5px] sm:text-[10.5px] font-bold text-white bg-[#111111] px-1.5 py-0.5 rounded tracking-wider uppercase ml-0.5 self-center">
-                LLC
-              </span>
-            </div>
+            <img
+              src="/images/logo_global.png"
+              alt="Optimizers Global LLC"
+              className="h-9 sm:h-11 w-auto object-contain block transition-transform duration-300 group-hover:scale-[1.02]"
+              loading="lazy"
+              decoding="async"
+            />
           </a>
 
           <p className="text-[#666666] text-[14px] sm:text-[15px] leading-[1.65] font-normal font-poppins max-w-[680px] mx-auto mt-4 sm:mt-5">
@@ -216,32 +200,46 @@ export default function Footer() {
             </div>
             <ul className="space-y-3.5 font-poppins text-[13.5px] sm:text-[14px]">
               <li>
-                <a href="#home" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#home" onClick={(e) => handleSectionLink(e, '#home')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Home
                 </a>
               </li>
               <li>
-                <a href="#about" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/about-us"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(ABOUT_ROUTE);
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   About Us
                 </a>
               </li>
               <li>
-                <a href="#case-studies" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#case-studies" onClick={(e) => handleSectionLink(e, '#case-studies')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Case Studies
                 </a>
               </li>
               <li>
-                <a href="#blog" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#blog" onClick={(e) => handleSectionLink(e, '#blog')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Blog & Insights
                 </a>
               </li>
               <li>
-                <a href="#trusted-clients" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#trusted-clients" onClick={(e) => handleSectionLink(e, '#trusted-clients')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Testimonials
                 </a>
               </li>
               <li>
-                <a href="#contact" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/contact"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo(CONTACT_ROUTE);
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Contact Us
                 </a>
               </li>
@@ -263,32 +261,74 @@ export default function Footer() {
             </div>
             <ul className="space-y-3.5 font-poppins text-[13.5px] sm:text-[14px]">
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#seo"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#seo');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Search Engine Optimization
                 </a>
               </li>
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#google-ads"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#google-ads');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Google Ads Marketing
                 </a>
               </li>
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#social-media-marketing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#social-media-marketing');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Social Media Marketing
                 </a>
               </li>
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#content-marketing"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#content-marketing');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Content Marketing
                 </a>
               </li>
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#video-production"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#video-production');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Video Marketing
                 </a>
               </li>
               <li>
-                <a href="#services" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a
+                  href="/services#website-development"
+                  onClick={(e) => {
+                    e.preventDefault();
+                    navigateTo('/services#website-development');
+                  }}
+                  className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium"
+                >
                   Web Development
                 </a>
               </li>
@@ -310,27 +350,27 @@ export default function Footer() {
             </div>
             <ul className="space-y-3.5 font-poppins text-[13.5px] sm:text-[14px]">
               <li>
-                <a href="#industries" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium leading-[1.4]">
+                <a href="#industries" onClick={(e) => handleSectionLink(e, '#industries')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium leading-[1.4]">
                   Professional Services &<br />Real Estate
                 </a>
               </li>
               <li>
-                <a href="#industries" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#industries" onClick={(e) => handleSectionLink(e, '#industries')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Retail & E-commerce
                 </a>
               </li>
               <li>
-                <a href="#industries" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#industries" onClick={(e) => handleSectionLink(e, '#industries')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Construction & Manufacturing
                 </a>
               </li>
               <li>
-                <a href="#industries" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#industries" onClick={(e) => handleSectionLink(e, '#industries')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Healthcare & Clinics
                 </a>
               </li>
               <li>
-                <a href="#industries" className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
+                <a href="#industries" onClick={(e) => handleSectionLink(e, '#industries')} className="text-[#555555] hover:text-[#FF4D0A] transition-all duration-200 inline-block hover:translate-x-1 font-medium">
                   Education & Training
                 </a>
               </li>
@@ -417,11 +457,19 @@ export default function Footer() {
         <div className="relative w-full pt-6 border-t border-[#EAEAEA]">
           <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 text-[12.5px] sm:text-[13px] text-[#666666] font-poppins">
             <div className="flex items-center gap-3">
-              <a href="#privacy" className="hover:text-[#FF4D0A] transition-colors">
+              <a
+                href="/privacy-policy"
+                onClick={handlePrivacyClick}
+                className="hover:text-[#FF4D0A] transition-colors"
+              >
                 Privacy Policy
               </a>
               <span className="text-[#CCCCCC]">|</span>
-              <a href="#terms" className="hover:text-[#FF4D0A] transition-colors">
+              <a
+                href="/terms-and-conditions"
+                onClick={handleTermsClick}
+                className="hover:text-[#FF4D0A] transition-colors"
+              >
                 Terms & Conditions
               </a>
             </div>

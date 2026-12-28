@@ -5,20 +5,25 @@
 @tailwind utilities;
 
 :root {
-  --primary-orange: #FF4D0A;
-  --primary-hover: #E84305;
-  --heading-black: #111111;
-  --body-gray: #666666;
-  --background: #FFFFFF;
-  --background-soft: #FAFAF8;
-  --border-light: #EAEAEA;
+  --og-primary: #FF4D0A;
+  --og-secondary: #3DADEC;
+  --og-accent: #E26D22;
+  --og-bg: #FAF9F6;
+  --og-card-bg: #FFFFFF;
+  --og-heading: #111111;
+  --og-paragraph: #666666;
+  --og-btn-color: #E26D22;
+  --og-border: #EAEAEA;
+  --primary-orange: var(--og-primary, #FF4D0A);
+  --primary-hover: var(--og-accent, #E84305);
+  --heading-black: var(--og-heading, #111111);
+  --body-gray: var(--og-paragraph, #666666);
+  --background: var(--og-card-bg, #FFFFFF);
+  --background-soft: var(--og-bg, #FAFAF8);
+  --border-light: var(--og-border, #EAEAEA);
 }
 
-/* Enforce Montserrat exclusively for all interface typography */
-*, *::before, *::after {
-  font-family: 'Montserrat', sans-serif;
-}
-
+/* Base Montserrat typography inherited across interface; allows scoped section overrides like Poppins */
 body {
   font-family: 'Montserrat', sans-serif;
   color: var(--heading-black);
@@ -26,6 +31,10 @@ body {
   overflow-x: hidden;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
 }
 
 /* Handwritten script typography preserved exclusively for the decorative element */

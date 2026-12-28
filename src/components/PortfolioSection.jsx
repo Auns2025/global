@@ -1,8 +1,8 @@
-import React, { useLayoutEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import ProjectCard from './ProjectCard';
-import { projectsData } from '../data/projects';
+import PortfolioCard from './PortfolioCard';
+import { PROJECTS_ROUTE, navigateTo } from '../utils/navigation';
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -10,6 +10,33 @@ export default function PortfolioSection() {
   const sectionRef = useRef(null);
   const headerRef = useRef(null);
   const gridRef = useRef(null);
+  const [portfolioItems, setPortfolioItems] = useState([]);
+  const [loading, setLoading] = useState(true);
+
+  const loadPortfolio = useCallback(() => {
+    fetch(`/api/public/projects?limit=3&featured_home=1&_t=${Date.now()}`, {
+      cache: 'no-store',
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject()))
+      .then((res) => {
+        setPortfolioItems(Array.isArray(res.projects) ? res.projects.slice(0, 3) : []);
+      })
+      .catch(() => {
+        setPortfolioItems([]);
+      })
+      .finally(() => setLoading(false));
+  }, []);
+
+  useEffect(() => {
+    loadPortfolio();
+    const onRefresh = () => loadPortfolio();
+    window.addEventListener('og:projects-updated', onRefresh);
+    window.addEventListener('focus', onRefresh);
+    return () => {
+      window.removeEventListener('og:projects-updated', onRefresh);
+      window.removeEventListener('focus', onRefresh);
+    };
+  }, [loadPortfolio]);
 
   useLayoutEffect(() => {
     const section = sectionRef.current;
@@ -28,70 +55,69 @@ export default function PortfolioSection() {
             y: 0,
             duration: 0.75,
             ease: 'power3.out',
-            clearProps: 'transform,willChange',
+            clearProps: 'willChange',
             scrollTrigger: {
-              trigger: section,
-              start: 'top 85%',
+              trigger: headerRef.current,
+              start: 'top 86%',
               once: true,
             },
           }
         );
       }
 
-      if (gridRef.current) {
-        const cards = Array.from(gridRef.current.children);
-        if (cards.length) {
-          gsap.fromTo(
-            cards,
-            { opacity: 0, y: 50, willChange: 'transform, opacity' },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              stagger: 0.12,
-              ease: 'power3.out',
-              clearProps: 'transform,willChange',
-              scrollTrigger: {
-                trigger: section,
-                start: 'top 85%',
-                once: true,
-              },
-            }
-          );
-        }
+      if (gridRef.current && gridRef.current.children.length > 0) {
+        gsap.fromTo(
+          gridRef.current.children,
+          { opacity: 0, y: 36, willChange: 'transform, opacity' },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.7,
+            stagger: 0.14,
+            ease: 'power3.out',
+            clearProps: 'willChange',
+            scrollTrigger: {
+              trigger: gridRef.current,
+              start: 'top 84%',
+              once: true,
+            },
+          }
+        );
       }
     }, section);
 
     return () => ctx.revert();
-  }, []);
+  }, [portfolioItems.length]);
 
   return (
     <section
-      ref={sectionRef}
       id="portfolio"
-      aria-label="Our Portfolio — Optimizers Global"
-      className="relative w-full bg-brand-bgSoft text-brand-black px-5 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 overflow-hidden"
+      ref={sectionRef}
+      className="relative overflow-hidden bg-brand-bgSoft py-16 sm:py-20 lg:py-24 selection:bg-brand-orange selection:text-white"
     >
-      {/* Scoped CSS for inverse border-radius cutout notch & @media (hover: hover) */}
       <style>{`
         .portfolio-notch::before {
-          content: "";
+          content: '';
           position: absolute;
-          top: -28px;
-          right: 0;
-          width: 28px;
-          height: 28px;
-          background: radial-gradient(circle at 0 0, transparent 28px, #FFFFFF 28.5px);
+          bottom: 0;
+          left: -24px;
+          width: 24px;
+          height: 24px;
+          background: transparent;
+          border-bottom-right-radius: 24px;
+          box-shadow: 10px 10px 0 10px #FFFFFF;
           pointer-events: none;
         }
         .portfolio-notch::after {
-          content: "";
+          content: '';
           position: absolute;
-          bottom: 0;
-          left: -28px;
-          width: 28px;
-          height: 28px;
-          background: radial-gradient(circle at 0 0, transparent 28px, #FFFFFF 28.5px);
+          top: -24px;
+          right: 0;
+          width: 24px;
+          height: 24px;
+          background: transparent;
+          border-bottom-right-radius: 24px;
+          box-shadow: 10px 10px 0 10px #FFFFFF;
           pointer-events: none;
         }
         @media (hover: hover) {
@@ -115,7 +141,6 @@ export default function PortfolioSection() {
         }
       `}</style>
 
-      {/* Subtle Light Grid & Soft Warm Radial Glow */}
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 opacity-[0.03]"
@@ -128,39 +153,48 @@ export default function PortfolioSection() {
       <div
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[780px] h-[340px] rounded-full blur-3xl opacity-30"
-        style={{
-          background: 'radial-gradient(circle, rgba(255, 77, 10, 0.14) 0%, transparent 70%)',
-        }}
+        style={{ background: 'radial-gradient(circle, rgba(255,77,10,0.12) 0%, transparent 70%)' }}
       />
 
-      <div className="relative z-10 max-w-[1280px] 2xl:max-w-[1440px] mx-auto">
-        {/* SECTION HEADER */}
-        <header ref={headerRef} className="max-w-3xl">
-          <p className="text-brand-orange text-[12px] font-bold uppercase tracking-[0.2em] mb-3">
-            OUR PORTFOLIO
-          </p>
-
-          <h2 className="text-[36px] sm:text-[clamp(36px,6vw,66px)] 2xl:text-[72px] font-extrabold leading-[1.05] tracking-[-0.03em] text-brand-black">
-            Featured Digital Solutions
-            <span className="block text-brand-lightGray">We Build.</span>
+      <div className="relative z-10 max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-10 xl:px-12">
+        <div ref={headerRef} className="max-w-3xl">
+          <div className="inline-flex items-center gap-2 rounded-full border border-brand-orange/25 bg-brand-orange/[0.06] px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand-orange">
+            <span className="w-1.5 h-1.5 rounded-full bg-brand-orange" />
+            Our Portfolio
+          </div>
+          <h2 className="mt-4 text-[32px] sm:text-[42px] lg:text-[48px] font-extrabold text-brand-black leading-[1.08] tracking-[-0.03em]">
+            Selected <span className="text-brand-orange">Website</span> Work
           </h2>
-
-          <p className="mt-4 text-brand-gray text-[15px] sm:text-[16px] leading-[1.65] max-w-2xl">
-            Explore some of our recent work across web development, e-commerce, custom web apps, and performance marketing in UAE.
+          <p className="mt-3 text-[15px] sm:text-[17px] text-brand-gray leading-[1.65]">
+            Explore recent websites engineered by Optimizers Global for performance, clarity, and measurable conversion.
           </p>
+        </div>
 
-          {/* Thin 60px Brand Orange Accent Line */}
-          <div className="mt-5 w-[60px] h-[2px] bg-brand-orange rounded-full" aria-hidden="true" />
-        </header>
-
-        {/* PORTFOLIO GRID */}
         <div
           ref={gridRef}
           className="mt-10 sm:mt-12 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-7 xl:gap-8"
         >
-          {projectsData.map((project) => (
-            <ProjectCard key={project.id} project={project} />
-          ))}
+          {loading
+            ? [1, 2, 3].map((n) => (
+                <div key={n} className="h-[460px] rounded-[28px] bg-[#EFECE6] animate-pulse" />
+              ))
+            : portfolioItems.map((project) => (
+                <PortfolioCard key={project.id || project.slug} project={project} />
+              ))}
+        </div>
+
+        <div className="mt-10 flex justify-center">
+          <a
+            href={PROJECTS_ROUTE}
+            onClick={(e) => {
+              e.preventDefault();
+              navigateTo(PROJECTS_ROUTE);
+            }}
+            className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand-black hover:bg-brand-orange text-white text-[13.5px] font-bold transition-colors"
+          >
+            View All Projects
+            <span aria-hidden="true">→</span>
+          </a>
         </div>
       </div>
     </section>

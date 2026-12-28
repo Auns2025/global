@@ -15,30 +15,38 @@ export function useLenisScroll() {
 
     const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    const refreshAll = () => {
-      ScrollTrigger.refresh();
+    let refreshTimer = null;
+    const scheduleRefresh = () => {
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      refreshTimer = window.setTimeout(() => {
+        ScrollTrigger.refresh();
+      }, 120);
     };
 
-    // Refresh ScrollTrigger after all images load
+    // Refresh ScrollTrigger once page images & fonts settle
     if (document.readyState === 'complete') {
-      refreshAll();
+      scheduleRefresh();
     } else {
-      window.addEventListener('load', refreshAll, { once: true });
+      window.addEventListener('load', scheduleRefresh, { once: true });
+    }
+
+    if (document.fonts && document.fonts.ready) {
+      document.fonts.ready.then(scheduleRefresh);
     }
 
     const imgs = Array.from(document.querySelectorAll('img'));
     const pendingListeners = [];
     imgs.forEach((img) => {
       if (!img.complete) {
-        const onImgLoad = () => ScrollTrigger.refresh();
-        img.addEventListener('load', onImgLoad, { once: true });
-        pendingListeners.push({ img, onImgLoad });
+        img.addEventListener('load', scheduleRefresh, { once: true });
+        pendingListeners.push({ img, onImgLoad: scheduleRefresh });
       }
     });
 
     if (prefersReducedMotion) {
       return () => {
-        window.removeEventListener('load', refreshAll);
+        if (refreshTimer) window.clearTimeout(refreshTimer);
+        window.removeEventListener('load', scheduleRefresh);
         pendingListeners.forEach(({ img, onImgLoad }) =>
           img.removeEventListener('load', onImgLoad)
         );
@@ -62,7 +70,8 @@ export function useLenisScroll() {
     gsap.ticker.lagSmoothing(0);
 
     return () => {
-      window.removeEventListener('load', refreshAll);
+      if (refreshTimer) window.clearTimeout(refreshTimer);
+      window.removeEventListener('load', scheduleRefresh);
       pendingListeners.forEach(({ img, onImgLoad }) =>
         img.removeEventListener('load', onImgLoad)
       );

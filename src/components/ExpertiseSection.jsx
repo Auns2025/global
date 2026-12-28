@@ -1,15 +1,7 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import {
-  ArrowRight,
-  Layers,
-  Megaphone,
-  Laptop,
-  Search,
-  MessageCircle,
-  PlayCircle,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 import { expertiseItems } from '../data/expertise';
 
 gsap.registerPlugin(ScrollTrigger);
@@ -17,39 +9,103 @@ gsap.registerPlugin(ScrollTrigger);
 function ExpertiseIcon({ name, className = 'w-5 h-5' }) {
   switch (name) {
     case 'layers':
-      return <Layers className={className} aria-hidden="true" />;
-    case 'megaphone':
-      return <Megaphone className={className} aria-hidden="true" />;
-    case 'google':
       return (
-        <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden="true">
-          <path d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27 3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10 5.35 0 9.25-3.67 9.25-9.09 0-1.15-.15-1.81-.15-1.81Z" />
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <rect x="3" y="7" width="12" height="12" rx="3" fill="#1E1E24" />
+          <rect x="6" y="4.5" width="12" height="12" rx="3" fill="#FF9500" />
+          <rect x="9" y="2.5" width="12" height="12" rx="3" fill="#F26A1B" />
+          <circle cx="15" cy="8.5" r="2.2" fill="#FFFFFF" />
         </svg>
       );
-    case 'meta':
+    case 'social':
       return (
-        <svg
-          viewBox="0 0 24 24"
-          className={className}
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="2"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          aria-hidden="true"
-        >
-          <path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z" />
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <path
+            d="M16.5 6.5L7.5 12l9 5.5"
+            stroke="#1E293B"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+          <circle cx="17" cy="6" r="3.2" fill="#F26A1B" />
+          <circle cx="7" cy="12" r="3.4" fill="#FF3B6B" />
+          <circle cx="17" cy="18" r="3.2" fill="#FFB800" />
         </svg>
       );
-    case 'laptop':
-      return <Laptop className={className} aria-hidden="true" />;
-    case 'search':
-      return <Search className={className} aria-hidden="true" />;
-    case 'messageCircle':
-      return <MessageCircle className={className} aria-hidden="true" />;
-    case 'playCircle':
+    case 'googleAds':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <path
+            d="M3.27 16.5L9.9 5.02a2.18 2.18 0 0 1 3.78 2.18L7.05 18.68a2.18 2.18 0 0 1-3.78-2.18Z"
+            fill="#FBBC04"
+          />
+          <path
+            d="M20.73 16.5L14.1 5.02a2.18 2.18 0 0 0-3.78 2.18l6.63 11.48a2.18 2.18 0 0 0 3.78-2.18Z"
+            fill="#4285F4"
+          />
+          <circle cx="5.16" cy="17.59" r="2.22" fill="#34A853" />
+        </svg>
+      );
+    case 'metaAds':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <path
+            d="M6.8 6.5c-2.55 0-4.3 2.55-4.3 5.55 0 2.7 1.35 4.45 3.35 4.45 1.75 0 2.95-1.25 4.55-3.85l1.6-2.6 1.6 2.6c1.6 2.6 2.8 3.85 4.55 3.85 2 0 3.35-1.75 3.35-4.45 0-3-1.75-5.55-4.3-5.55-1.65 0-2.9 1-4.2 3.05l-1 1.6-1-1.6C9.7 7.5 8.45 6.5 6.8 6.5Z"
+            stroke="#0081FB"
+            strokeWidth="2.35"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+          />
+        </svg>
+      );
+    case 'web':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <rect x="2.5" y="4" width="19" height="16" rx="3" fill="#EFF6FF" stroke="#1E293B" strokeWidth="1.6" />
+          <path d="M2.5 7a3 3 0 0 1 3-3h13a3 3 0 0 1 3 3v2.2h-19V7Z" fill="#1E293B" />
+          <circle cx="5.5" cy="6.6" r="0.85" fill="#FF5F56" />
+          <circle cx="8" cy="6.6" r="0.85" fill="#FFBD2E" />
+          <circle cx="10.5" cy="6.6" r="0.85" fill="#27C93F" />
+          <rect x="5" y="11.5" width="7.5" height="5.5" rx="1.2" fill="#3B82F6" />
+          <rect x="14" y="11.5" width="5" height="2.2" rx="0.8" fill="#F26A1B" />
+          <rect x="14" y="14.8" width="5" height="2.2" rx="0.8" fill="#94A3B8" />
+        </svg>
+      );
+    case 'seo':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <circle cx="10.5" cy="10.5" r="7" fill="#EFF6FF" stroke="#2563EB" strokeWidth="2.1" />
+          <path d="M19.8 19.8l-4.2-4.2" stroke="#1E293B" strokeWidth="2.4" strokeLinecap="round" />
+          <rect x="7" y="11" width="1.8" height="3" rx="0.6" fill="#F59E0B" />
+          <rect x="9.6" y="9" width="1.8" height="5" rx="0.6" fill="#F26A1B" />
+          <rect x="12.2" y="7" width="1.8" height="7" rx="0.6" fill="#10B981" />
+        </svg>
+      );
+    case 'whatsapp':
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <path
+            d="M12 2.5a9.3 9.3 0 0 0-8.02 14.01L2.75 21.25l4.88-1.28A9.3 9.3 0 1 0 12 2.5Z"
+            fill="#25D366"
+          />
+          <path
+            d="M9.45 7.95c-.22-.48-.45-.49-.66-.5h-.56c-.2 0-.51.07-.78.37-.27.3-1.02 1-1.02 2.43s1.05 2.82 1.19 3.01c.15.2 2.02 3.24 4.99 4.41 2.47.97 2.97.78 3.51.73.54-.05 1.73-.71 1.98-1.39.24-.68.24-1.27.17-1.39-.07-.12-.27-.2-.56-.34-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.29-.76.95-.93 1.15-.17.2-.34.22-.63.07-.29-.15-1.24-.46-2.36-1.46-.87-.78-1.46-1.74-1.63-2.03-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.2.05-.37-.02-.51-.07-.15-.64-1.59-.9-2.15Z"
+            fill="#FFFFFF"
+          />
+        </svg>
+      );
+    case 'videoAi':
     default:
-      return <PlayCircle className={className} aria-hidden="true" />;
+      return (
+        <svg viewBox="0 0 24 24" className={className} fill="none" aria-hidden="true">
+          <rect x="2.5" y="5.5" width="16" height="13.5" rx="3.2" fill="#F26A1B" />
+          <polygon points="8.6 9.4 14 12.25 8.6 15.1" fill="#FFFFFF" />
+          <path
+            d="M19.5 2.5l.75 2.05 2.05.75-2.05.75-.75 2.05-.75-2.05-2.05-.75 2.05-.75.75-2.05Z"
+            fill="#7C3AED"
+          />
+        </svg>
+      );
   }
 }
 
@@ -128,9 +184,8 @@ export default function ExpertiseSection() {
           }
           if (iconBox) {
             gsap.to(iconBox, {
-              backgroundColor: 'rgba(255,255,255,0.2)',
-              color: '#FFFFFF',
-              borderColor: 'rgba(255,255,255,0.35)',
+              backgroundColor: '#FFFFFF',
+              borderColor: '#FFFFFF',
               duration: dur,
               ease: 'power3.out',
             });
@@ -161,8 +216,7 @@ export default function ExpertiseSection() {
           }
           if (iconBox) {
             gsap.to(iconBox, {
-              backgroundColor: 'rgba(242,106,27,0.1)',
-              color: '#F26A1B',
+              backgroundColor: '#FFFFFF',
               borderColor: 'rgba(242,106,27,0.22)',
               duration: dur,
               ease: 'power3.out',
@@ -230,43 +284,60 @@ export default function ExpertiseSection() {
         });
       };
 
-      // 2. PIN + SCRUB LIST SCROLL
-      const getScrollDistance = () =>
-        Math.max(0, listEl.scrollHeight - viewportEl.clientHeight);
+      // 2. PIN + SCRUB LIST SCROLL (Disabled on short mobile landscape viewports < 560px height)
+      const mm = gsap.matchMedia();
 
-      const scrubTl = gsap.timeline({
-        scrollTrigger: {
-          trigger: section,
-          start: 'top top',
-          end: () => `+=${getScrollDistance() + 240}`,
-          pin: true,
-          scrub: 1,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onUpdate: updateCenterHighlight,
-        },
-      });
+      mm.add('(min-height: 560px)', () => {
+        const getScrollDistance = () =>
+          Math.max(0, listEl.scrollHeight - viewportEl.clientHeight);
 
-      scrubTl.to(
-        listEl,
-        {
-          y: () => -getScrollDistance(),
-          ease: 'none',
-          duration: 1,
-        },
-        0
-      );
+        const scrubTl = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top',
+            end: () => `+=${getScrollDistance() + 240}`,
+            pin: true,
+            scrub: 1,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: updateCenterHighlight,
+          },
+        });
 
-      if (progressRef.current) {
-        scrubTl.fromTo(
-          progressRef.current,
-          { scaleY: 0 },
-          { scaleY: 1, ease: 'none', duration: 1 },
+        scrubTl.to(
+          listEl,
+          {
+            y: () => -getScrollDistance(),
+            ease: 'none',
+            duration: 1,
+          },
           0
         );
-      }
 
-      updateCenterHighlight();
+        if (progressRef.current) {
+          scrubTl.fromTo(
+            progressRef.current,
+            { scaleY: 0 },
+            { scaleY: 1, ease: 'none', duration: 1 },
+            0
+          );
+        }
+
+        updateCenterHighlight();
+      });
+
+      mm.add('(max-height: 559px)', () => {
+        // Natural vertical flow without pinning or clipping on short landscape viewports
+        gsap.set(viewportEl, { height: 'auto', overflow: 'visible' });
+        gsap.set(listEl, { paddingTop: 0, paddingBottom: 0, y: 0 });
+        const fadeMasks = viewportEl.querySelectorAll('[data-exp-fade-mask]');
+        if (fadeMasks.length) gsap.set(fadeMasks, { display: 'none' });
+        const progressWrap = section.querySelector('[data-exp-progress-wrap]');
+        if (progressWrap) gsap.set(progressWrap, { display: 'none' });
+        rowRefs.current.forEach((row) => {
+          if (row) gsap.set(row, { opacity: 1, scale: 1 });
+        });
+      });
     }, section);
 
     const handleRefresh = () => ScrollTrigger.refresh();
@@ -342,6 +413,7 @@ export default function ExpertiseSection() {
           <div className="lg:col-span-7 relative flex items-center gap-4">
             {/* Vertical Scroll Progress Indicator */}
             <div
+              data-exp-progress-wrap
               className="hidden sm:block w-[3px] h-[340px] md:h-[460px] rounded-full bg-[#F26A1B]/15 overflow-hidden shrink-0"
               aria-hidden="true"
             >
@@ -358,6 +430,7 @@ export default function ExpertiseSection() {
             >
               {/* Top Fade Mask */}
               <div
+                data-exp-fade-mask
                 aria-hidden="true"
                 className="pointer-events-none absolute top-0 left-0 right-0 h-16 md:h-24 z-20 motion-reduce:hidden"
                 style={{
@@ -367,6 +440,7 @@ export default function ExpertiseSection() {
 
               {/* Bottom Fade Mask */}
               <div
+                data-exp-fade-mask
                 aria-hidden="true"
                 className="pointer-events-none absolute bottom-0 left-0 right-0 h-16 md:h-24 z-20 motion-reduce:hidden"
                 style={{
@@ -414,11 +488,11 @@ export default function ExpertiseSection() {
                       <div
                         data-exp-thumb
                         aria-hidden="true"
-                        className="hidden md:flex items-center justify-center h-[48px] rounded-[14px] bg-white/20 border border-white/30 text-white overflow-hidden shrink-0 origin-left"
+                        className="hidden md:flex items-center justify-center h-[48px] rounded-[14px] bg-[#FFFFFF] border border-white shadow-[0_4px_12px_rgba(0,0,0,0.06)] overflow-hidden shrink-0 origin-left"
                         style={{ maxWidth: 0, opacity: 0 }}
                       >
                         <div className="w-[90px] flex items-center justify-center">
-                          <ExpertiseIcon name={item.icon} className="w-6 h-6 text-white" />
+                          <ExpertiseIcon name={item.icon} className="w-6 h-6" />
                         </div>
                       </div>
 
@@ -442,11 +516,10 @@ export default function ExpertiseSection() {
 
                       <div
                         data-exp-icon-box
-                        className="w-9 h-9 md:w-11 md:h-11 rounded-full border flex items-center justify-center shrink-0"
+                        className="w-9 h-9 md:w-11 md:h-11 rounded-full border shadow-[0_2px_8px_rgba(0,0,0,0.05)] flex items-center justify-center shrink-0"
                         style={{
-                          backgroundColor: 'rgba(242, 106, 27, 0.1)',
+                          backgroundColor: '#FFFFFF',
                           borderColor: 'rgba(242, 106, 27, 0.22)',
-                          color: '#F26A1B',
                         }}
                       >
                         <ExpertiseIcon name={item.icon} className="w-4 h-4 md:w-5 md:h-5" />

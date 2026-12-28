@@ -1,5 +1,6 @@
-import React from 'react';
-import { ArrowRight } from 'lucide-react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
+import gsap from 'gsap';
+import { ArrowLeft, ArrowRight } from 'lucide-react';
 import LiquidButton from './LiquidButton';
 
 // Data for exactly 3 Strategic Insights articles
@@ -241,6 +242,104 @@ function BinderClip() {
 }
 
 export default function HangingInsightsSection() {
+  const [activeIndex, setActiveIndex] = useState(0);
+  const mobileTrackRef = useRef(null);
+  const mobileCardRefs = useRef([]);
+  const mobileArticleRefs = useRef([]);
+  const scrollRafRef = useRef(0);
+  const isProgrammaticScrollRef = useRef(false);
+
+  const settleActiveCard = useCallback((idx) => {
+    if (typeof window === 'undefined') return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const articleEl = mobileArticleRefs.current[idx];
+    if (!articleEl) return;
+
+    gsap.fromTo(
+      articleEl,
+      { rotate: 0.8 },
+      {
+        rotate: 0,
+        duration: 0.48,
+        ease: 'power2.out',
+        transformOrigin: '50% -18px',
+        clearProps: 'transform',
+        overwrite: 'auto',
+      }
+    );
+  }, []);
+
+  const scrollToSlide = useCallback(
+    (idx) => {
+      const clamped = Math.max(0, Math.min(articles.length - 1, idx));
+      setActiveIndex(clamped);
+
+      const track = mobileTrackRef.current;
+      const card = mobileCardRefs.current[clamped];
+      if (!track || !card) return;
+
+      const prefersReducedMotion =
+        typeof window !== 'undefined' &&
+        window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+      const padLeft = parseFloat(window.getComputedStyle(track).paddingLeft) || 16;
+      const targetLeft = Math.max(0, card.offsetLeft - padLeft);
+
+      isProgrammaticScrollRef.current = true;
+      track.scrollTo({
+        left: targetLeft,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+
+      window.setTimeout(() => {
+        isProgrammaticScrollRef.current = false;
+        settleActiveCard(clamped);
+      }, prefersReducedMotion ? 50 : 480);
+    },
+    [settleActiveCard]
+  );
+
+  const handleTrackScroll = useCallback(() => {
+    if (isProgrammaticScrollRef.current) return;
+    if (scrollRafRef.current) return;
+
+    scrollRafRef.current = window.requestAnimationFrame(() => {
+      scrollRafRef.current = 0;
+      const track = mobileTrackRef.current;
+      if (!track) return;
+
+      const padLeft = parseFloat(window.getComputedStyle(track).paddingLeft) || 16;
+      const currentLeft = track.scrollLeft + padLeft;
+
+      let closestIdx = 0;
+      let minDist = Infinity;
+      mobileCardRefs.current.forEach((card, i) => {
+        if (!card) return;
+        const dist = Math.abs(card.offsetLeft - currentLeft);
+        if (dist < minDist) {
+          minDist = dist;
+          closestIdx = i;
+        }
+      });
+
+      setActiveIndex((prev) => {
+        if (prev !== closestIdx) {
+          settleActiveCard(closestIdx);
+          return closestIdx;
+        }
+        return prev;
+      });
+    });
+  }, [settleActiveCard]);
+
+  useEffect(() => {
+    return () => {
+      if (scrollRafRef.current) {
+        window.cancelAnimationFrame(scrollRafRef.current);
+      }
+    };
+  }, []);
+
   return (
     <section
       id="blog"
@@ -259,42 +358,59 @@ export default function HangingInsightsSection() {
 
       {/* Main Container */}
       <div className="relative max-w-[1360px] mx-auto px-4 sm:px-6 lg:px-8 z-10">
-        {/* Top Header Section */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between mb-12 sm:mb-16 lg:mb-20">
+        {/* Top Header Section — Desktop (>= 1024px) untouched; Mobile/Tablet (< 1024px) left-aligned with orange vertical bar */}
+        <div className="hidden lg:flex flex-row items-center justify-between mb-20">
           {/* Left: Eyebrow + Main Heading */}
           <div className="max-w-2xl">
-            {/* Eyebrow */}
             <div className="flex items-center gap-2 mb-2.5">
-              <span className="w-1.5 h-4 sm:h-4.5 bg-[#FF4D0A] rounded-full inline-block" />
-              <span className="text-[#FF4D0A] font-extrabold text-[12px] sm:text-[13px] tracking-wider uppercase">
+              <span className="w-1.5 h-4.5 bg-[#FF4D0A] rounded-full inline-block" />
+              <span className="text-[#FF4D0A] font-extrabold text-[13px] tracking-wider uppercase">
                 STRATEGIC INSIGHTS
               </span>
             </div>
-
-            {/* Title */}
-            <h2 className="text-[#111111] font-extrabold text-3xl sm:text-4xl lg:text-[46px] leading-[1.14] tracking-tight">
-              Perspectives on Strategy & <br className="hidden sm:inline" />
+            <h2 className="text-[#111111] font-extrabold text-[46px] leading-[1.14] tracking-tight">
+              Perspectives on Strategy & <br />
               Digital Growth<span className="text-[#FF4D0A]">.</span>
             </h2>
           </div>
 
           {/* Right: Vertical divider + Description */}
-          <div className="mt-4 lg:mt-0 flex items-center max-w-lg">
+          <div className="flex items-center max-w-lg">
             <div
-              className="hidden lg:block w-[1.5px] h-14 bg-[#FFAE8A] mx-8 shrink-0"
+              className="w-[1.5px] h-14 bg-[#FFAE8A] mx-8 shrink-0"
               aria-hidden="true"
             />
-            <p className="text-[#374151] text-sm sm:text-[15px] leading-relaxed">
+            <p className="text-[#374151] text-[15px] leading-relaxed">
               Actionable frameworks, performance playbooks, and strategic analysis curated by our senior brand and digital growth specialists.
             </p>
           </div>
         </div>
 
-        {/* Rope & Hanging Cards Arena */}
-        <div className="relative w-full pt-12 sm:pt-16 pb-8">
+        {/* Mobile & Tablet Header (< 1024px) */}
+        <div className="block lg:hidden mb-8 sm:mb-10">
+          <div className="flex items-center gap-2 mb-2">
+            <span className="w-1.5 h-3.5 bg-[#FF4D0A] rounded-full inline-block" aria-hidden="true" />
+            <span className="text-[#FF4D0A] font-bold text-[11px] sm:text-[12px] tracking-[0.18em] uppercase">
+              STRATEGIC INSIGHTS
+            </span>
+          </div>
+          <h2 className="text-[#111111] font-extrabold text-[30px] min-[375px]:text-[33px] sm:text-[38px] leading-[1.12] tracking-[-0.025em]">
+            Perspectives on Strategy &amp; Digital Growth<span className="text-[#FF4D0A]">.</span>
+          </h2>
+          <div className="mt-3.5 border-l-[2.5px] border-[#FF4D0A] pl-3.5 max-w-xl">
+            <p className="text-[#374151] text-[13.5px] sm:text-[15px] leading-relaxed">
+              Actionable frameworks, performance playbooks, and strategic analysis curated by our senior brand and digital growth specialists.
+            </p>
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* DESKTOP ROPE & 3 HANGING CARDS (>= 1024px) — UNCHANGED         */}
+        {/* ============================================================== */}
+        <div className="hidden lg:block relative w-full pt-16 pb-8">
           {/* Continuous Rope spanning edge-to-edge */}
           <div
-            className="absolute top-[48px] sm:top-[64px] left-[-8vw] right-[-8vw] h-[26px] z-20 pointer-events-none overflow-hidden"
+            className="absolute top-[64px] left-[-8vw] right-[-8vw] h-[26px] z-20 pointer-events-none overflow-hidden"
             aria-hidden="true"
           >
             <img
@@ -304,20 +420,19 @@ export default function HangingInsightsSection() {
             />
           </div>
 
-          {/* Cards Flex Container (Desktop: 3 hanging cards in row; Mobile/Tablet: responsive horizontal snap carousel) */}
-          <div className="relative z-20 flex flex-nowrap md:flex-row items-center md:items-start justify-start md:justify-center gap-6 sm:gap-7 lg:gap-8 xl:gap-10 overflow-x-auto md:overflow-visible pb-6 pt-2 px-4 sm:px-2 no-scrollbar snap-x snap-mandatory md:snap-none">
+          <div className="relative z-20 flex flex-row items-start justify-center gap-8 xl:gap-10 pb-6 pt-2 px-2">
             {articles.map((article) => {
               return (
                 <div
                   key={article.id}
-                  className="hanging-card-wrapper relative w-[85vw] sm:w-[350px] md:w-[31.5%] lg:w-[32%] shrink-0 group cursor-pointer snap-center"
+                  className="hanging-card-wrapper relative w-[32%] shrink-0 group cursor-pointer"
                   style={{
                     '--base-rot': `${article.baseRotation}deg`,
                   }}
                 >
                   {/* Left Clip */}
                   <div
-                    className="absolute -top-[30px] sm:-top-[34px] left-[17%] z-30 pointer-events-none"
+                    className="absolute -top-[34px] left-[17%] z-30 pointer-events-none"
                     aria-hidden="true"
                   >
                     <BinderClip />
@@ -325,7 +440,7 @@ export default function HangingInsightsSection() {
 
                   {/* Right Clip */}
                   <div
-                    className="absolute -top-[30px] sm:-top-[34px] right-[17%] z-30 pointer-events-none"
+                    className="absolute -top-[34px] right-[17%] z-30 pointer-events-none"
                     aria-hidden="true"
                   >
                     <BinderClip />
@@ -333,13 +448,12 @@ export default function HangingInsightsSection() {
 
                   {/* The Physical Paper Card */}
                   <article
-                    className="hanging-card bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-4 pb-6 transition-all duration-300 border border-black/[0.04] shadow-[0_16px_36px_-6px_rgba(0,0,0,0.14),0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_24px_50px_-8px_rgba(0,0,0,0.22),0_8px_20px_rgba(0,0,0,0.08)] flex flex-col justify-between"
+                    className="hanging-card bg-white rounded-2xl p-4 pb-6 transition-all duration-300 border border-black/[0.04] shadow-[0_16px_36px_-6px_rgba(0,0,0,0.14),0_4px_12px_rgba(0,0,0,0.05)] hover:shadow-[0_24px_50px_-8px_rgba(0,0,0,0.22),0_8px_20px_rgba(0,0,0,0.08)] flex flex-col justify-between"
                     style={{
                       transform: `rotate(${article.baseRotation}deg)`,
                     }}
                   >
                     <div>
-                      {/* Article Image Container */}
                       <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-gray-100 shadow-inner">
                         <img
                           src={article.image}
@@ -349,12 +463,11 @@ export default function HangingInsightsSection() {
                         />
                       </div>
 
-                      {/* Tags */}
                       <div className="flex flex-wrap items-center gap-2 mt-4">
                         {article.tags.map((tag, idx) => (
                           <span
                             key={idx}
-                            className={`inline-block px-3 py-1 rounded-full text-[11px] sm:text-xs font-bold ${
+                            className={`inline-block px-3 py-1 rounded-full text-xs font-bold ${
                               tag.isPrimary
                                 ? 'bg-[#FFF0EB] text-[#FF4D0A]'
                                 : 'bg-[#FFF0EB] text-[#7A3212]'
@@ -365,22 +478,19 @@ export default function HangingInsightsSection() {
                         ))}
                       </div>
 
-                      {/* Title */}
-                      <h3 className="text-[#111111] font-extrabold text-[16px] sm:text-[17px] lg:text-[18px] xl:text-[19px] leading-[1.28] mt-3 min-h-[48px] sm:min-h-[52px]">
+                      <h3 className="text-[#111111] font-extrabold text-[18px] xl:text-[19px] leading-[1.28] mt-3 min-h-[52px]">
                         {article.title}
                       </h3>
 
-                      {/* Description */}
-                      <p className="text-[#555555] text-xs sm:text-[13px] leading-relaxed mt-2.5">
+                      <p className="text-[#555555] text-[13px] leading-relaxed mt-2.5">
                         {article.description}
                       </p>
                     </div>
 
-                    {/* CTA Link */}
                     <div className="mt-5 pt-1">
                       <a
                         href={article.link}
-                        className="inline-flex items-center gap-1.5 text-[#FF4D0A] hover:text-[#E03E00] font-bold text-xs sm:text-[13.5px] transition-colors duration-200"
+                        className="inline-flex items-center gap-1.5 text-[#FF4D0A] hover:text-[#E03E00] font-bold text-[13.5px] transition-colors duration-200"
                         aria-label={`Read article: ${article.title}`}
                       >
                         <span>Read Article</span>
@@ -391,6 +501,153 @@ export default function HangingInsightsSection() {
                 </div>
               );
             })}
+          </div>
+        </div>
+
+        {/* ============================================================== */}
+        {/* MOBILE & TABLET SWIPEABLE ROPE CAROUSEL (< 1024px)            */}
+        {/* ============================================================== */}
+        <div className="block lg:hidden relative w-full">
+          {/* Stationary Continuous Braided Rope spanning across carousel */}
+          <div
+            className="absolute top-[22px] sm:top-[26px] left-[-10vw] right-[-10vw] h-[22px] sm:h-[24px] z-20 pointer-events-none overflow-hidden"
+            aria-hidden="true"
+          >
+            <img
+              src="/images/insights/rope-continuous-sharp.png"
+              alt="Hanging rope"
+              className="w-full h-full object-cover filter drop-shadow-[0_6px_5px_rgba(0,0,0,0.12)]"
+            />
+          </div>
+
+          {/* Horizontal Swipe Track (next card partially visible on right!) */}
+          <div
+            ref={mobileTrackRef}
+            onScroll={handleTrackScroll}
+            role="region"
+            aria-label="Strategic Insights Swipeable Carousel"
+            className="relative z-20 flex items-start gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory scroll-smooth no-scrollbar touch-pan-x pt-[34px] sm:pt-[40px] pb-6 pl-1 pr-[16vw] sm:pr-[24vw]"
+          >
+            {articles.map((article, idx) => (
+              <div
+                key={article.id}
+                ref={(el) => (mobileCardRefs.current[idx] = el)}
+                className="relative w-[80vw] min-[375px]:w-[82vw] min-[480px]:w-[70vw] sm:w-[58vw] md:w-[48vw] shrink-0 snap-start"
+              >
+                {/* Left Binder Clip (moves horizontally with card) */}
+                <div
+                  className="absolute -top-[30px] sm:-top-[33px] left-[16%] z-30 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <BinderClip />
+                </div>
+
+                {/* Right Binder Clip (moves horizontally with card) */}
+                <div
+                  className="absolute -top-[30px] sm:-top-[33px] right-[16%] z-30 pointer-events-none"
+                  aria-hidden="true"
+                >
+                  <BinderClip />
+                </div>
+
+                {/* Hanging Paper Article Card */}
+                <article
+                  ref={(el) => (mobileArticleRefs.current[idx] = el)}
+                  className="bg-white rounded-xl sm:rounded-2xl p-3.5 sm:p-4 pb-5 border border-black/[0.05] shadow-[0_14px_32px_-6px_rgba(0,0,0,0.13),0_4px_10px_rgba(0,0,0,0.05)] flex flex-col justify-between"
+                >
+                  <div>
+                    {/* Article Thumbnail */}
+                    <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-gray-100 shadow-inner">
+                      <img
+                        src={article.image}
+                        alt={article.imageAlt}
+                        className="w-full h-full object-cover"
+                        loading="lazy"
+                      />
+                    </div>
+
+                    {/* Category Tags */}
+                    <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 mt-3.5">
+                      {article.tags.map((tag, tIdx) => (
+                        <span
+                          key={tIdx}
+                          className={`inline-block px-2.5 py-0.5 sm:px-3 sm:py-1 rounded-full text-[10.5px] sm:text-[11px] font-semibold ${
+                            tag.isPrimary
+                              ? 'bg-[#FFF0EB] text-[#FF4D0A]'
+                              : 'bg-[#FFF0EB] text-[#7A3212]'
+                          }`}
+                        >
+                          {tag.label}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Article Heading */}
+                    <h3 className="text-[#111111] font-bold text-[17px] min-[375px]:text-[18px] sm:text-[19.5px] leading-[1.28] mt-2.5 select-text">
+                      {article.title}
+                    </h3>
+
+                    {/* Description */}
+                    <p className="text-[#555555] text-[13px] sm:text-[14px] leading-relaxed mt-2 select-text">
+                      {article.description}
+                    </p>
+                  </div>
+
+                  {/* Read Article Link */}
+                  <div className="mt-4 pt-1">
+                    <a
+                      href={article.link}
+                      className="inline-flex items-center gap-1.5 text-[#FF4D0A] hover:text-[#E03E00] font-bold text-[13px] sm:text-[14px] transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D0A] rounded"
+                      aria-label={`Read article: ${article.title}`}
+                    >
+                      <span>Read Article</span>
+                      <ArrowRight className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
+                    </a>
+                  </div>
+                </article>
+              </div>
+            ))}
+          </div>
+
+          {/* Mobile Navigation Controls: Prev Arrow — 3 Pagination Dots — Next Arrow */}
+          <div className="mt-2 flex items-center justify-center gap-5">
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex - 1)}
+              disabled={activeIndex === 0}
+              aria-label="Previous article"
+              className="w-11 h-11 rounded-full border border-[#E5E7EB] bg-white text-[#111111] hover:border-[#FF4D0A] hover:text-[#FF4D0A] flex items-center justify-center shadow-xs transition-all duration-200 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D0A]"
+            >
+              <ArrowLeft className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
+            </button>
+
+            <div className="flex items-center gap-2" role="tablist" aria-label="Article slides">
+              {articles.map((article, idx) => (
+                <button
+                  key={article.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={activeIndex === idx}
+                  aria-label={`Go to article ${idx + 1}: ${article.title}`}
+                  onClick={() => scrollToSlide(idx)}
+                  className={`h-2.5 rounded-full transition-all duration-300 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D0A] ${
+                    activeIndex === idx
+                      ? 'w-7 bg-[#FF4D0A]'
+                      : 'w-2.5 bg-[#D1D5DB] hover:bg-[#9CA3AF]'
+                  }`}
+                />
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => scrollToSlide(activeIndex + 1)}
+              disabled={activeIndex === articles.length - 1}
+              aria-label="Next article"
+              className="w-11 h-11 rounded-full border border-[#E5E7EB] bg-white text-[#111111] hover:border-[#FF4D0A] hover:text-[#FF4D0A] flex items-center justify-center shadow-xs transition-all duration-200 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#FF4D0A]"
+            >
+              <ArrowRight className="w-4 h-4 stroke-[2.2]" aria-hidden="true" />
+            </button>
           </div>
         </div>
 

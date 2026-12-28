@@ -1,5 +1,6 @@
 /** @type {import('tailwindcss').Config} */
 export default {
+  darkMode: 'class',
   content: [
     "./index.html",
     "./src/**/*.{js,ts,jsx,tsx}",
@@ -8,14 +9,14 @@ export default {
     extend: {
       colors: {
         brand: {
-          orange: "#FF4D0A",
-          orangeHover: "#E84305",
-          black: "#111111",
-          gray: "#666666",
+          orange: "var(--og-primary, #FF4D0A)",
+          orangeHover: "var(--og-accent, #E84305)",
+          black: "var(--og-heading, #111111)",
+          gray: "var(--og-paragraph, #666666)",
           lightGray: "#8E8E93",
-          bgSoft: "#FAFAF8",
-          border: "#EAEAEA",
-          cardBorder: "#F0F0F0",
+          bgSoft: "var(--og-bg, #FAFAF8)",
+          border: "var(--og-border, #EAEAEA)",
+          cardBorder: "var(--og-border, #F0F0F0)",
         }
       },
       fontFamily: {

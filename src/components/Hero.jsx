@@ -62,13 +62,23 @@ export default function Hero() {
           <div className="w-full flex items-stretch overflow-hidden mb-6 aspect-[1/1.05] max-h-[460px] shadow-sm">
             {/* Left Section: approx 67% width with double-exposure portrait */}
             <div className="w-[67%] relative overflow-hidden bg-[#F0F0F2]">
-              <img
-                src="/images/hero.png"
-                alt="Optimizers Global LLC - Digital Marketing Consultancy in Dubai"
-                className="w-full h-full object-cover object-[center_12%] scale-[1.04] select-none block"
-                loading="eager"
-                decoding="async"
-              />
+              <picture>
+                <source
+                  srcSet="/images/hero-mobile-optimized.webp 760w, /images/hero-optimized.webp 1448w"
+                  sizes="(max-width: 767px) 67vw, 740px"
+                  type="image/webp"
+                />
+                <img
+                  src="/images/hero.png"
+                  alt="Optimizers Global LLC - Digital Marketing Consultancy in Dubai"
+                  width={1448}
+                  height={1086}
+                  className="w-full h-full object-cover object-[center_12%] scale-[1.04] select-none block"
+                  loading="eager"
+                  fetchPriority="high"
+                  decoding="async"
+                />
+              </picture>
             </div>
 
             {/* Right Section: approx 33% width dark charcoal panel (#242424) */}
@@ -231,13 +241,23 @@ export default function Hero() {
 
               {/* Hero Model Image */}
               <div className="relative z-10 w-[105%] lg:w-[115%] flex justify-center lg:justify-start lg:-ml-48 xl:-ml-64 2xl:-ml-72">
-                <img
-                  src="/images/hero.png"
-                  alt="Optimizers Global LLC - Digital Marketing Consultancy in Dubai"
-                  className="w-full h-auto object-contain select-none block drop-shadow-[0_12px_28px_rgba(0,0,0,0.06)] scale-105 origin-left"
-                  loading="eager"
-                  decoding="async"
-                />
+                <picture className="w-full block">
+                  <source
+                    srcSet="/images/hero-optimized.webp 1448w"
+                    sizes="(max-width: 1024px) 540px, 740px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/hero.png"
+                    alt="Optimizers Global LLC - Digital Marketing Consultancy in Dubai"
+                    width={1448}
+                    height={1086}
+                    className="w-full h-auto object-contain select-none block drop-shadow-[0_12px_28px_rgba(0,0,0,0.06)] scale-105 origin-left"
+                    loading="eager"
+                    fetchPriority="high"
+                    decoding="async"
+                  />
+                </picture>
               </div>
             </div>
           </div>

@@ -13,6 +13,7 @@ const platforms = [
     title: 'WordPress',
     description: 'Flexible, scalable and easy to manage for business websites.',
     logo: '/images/Websitedev/wordpress_logo.jpeg',
+    banner: '/images/WordPress .jpg',
     type: 'wordpress',
   },
   {
@@ -20,6 +21,7 @@ const platforms = [
     title: 'Shopify',
     description: 'A streamlined e-commerce platform for brands ready to sell online.',
     logo: '/images/Websitedev/shopify_logo.png',
+    banner: '/images/Shopify Dashboard in a Warm Workspace.jpg',
     type: 'shopify',
   },
   {
@@ -27,74 +29,50 @@ const platforms = [
     title: 'Custom Coding',
     description: 'Tailor-made development for unique functionality, speed and full control.',
     logo: '/images/Websitedev/custom_codeing_logo.webp',
+    banner: '/images/Custom Coding.jpg',
     type: 'custom',
   },
 ];
 
-/* ---------- Preview Mockups ---------- */
+/* ---------- Preview Mockups (ab banner image use karte hain) ---------- */
 function WordPressPreview() {
+  const platform = platforms.find((p) => p.type === 'wordpress');
   return (
     <div className="relative w-full h-full bg-[#E8E1D8] flex items-center justify-center overflow-hidden">
-      <div className="w-[75%] max-w-[380px] aspect-[16/10] bg-[#1a1a1a] rounded-lg shadow-2xl border-[5px] border-[#2a2a2a] overflow-hidden">
-        <div className="w-full h-3.5 bg-[#222] flex items-center gap-1 px-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-        </div>
-        <div className="bg-[#F8F5F0] h-full p-2.5">
-          <div className="flex justify-between items-center mb-1.5">
-            <span className="text-[7px] font-bold text-black">Everwood</span>
-            <span className="text-[5px] text-gray-500">Home  About  Services  Blog</span>
-          </div>
-          <p className="text-[9px] font-black text-black leading-tight">Grow Your<br/>Business Online</p>
-          <p className="text-[5px] text-gray-500 mt-1">Strategy, design and digital solutions<br/>built for growth.</p>
-          <span className="inline-block mt-1 bg-[#E26D22] text-white text-[5px] px-1.5 py-0.5 rounded">Get Started</span>
-        </div>
-      </div>
+      <img
+        src={platform.banner}
+        alt="WordPress website preview"
+        className="w-full h-full object-cover"
+        loading="lazy"
+      />
     </div>
   );
 }
 
 function ShopifyPreview() {
+  const platform = platforms.find((p) => p.type === 'shopify');
   return (
     <div className="relative w-full h-full bg-[#E8E1D8] flex items-center justify-center overflow-hidden">
-      <div className="w-[78%] max-w-[400px] aspect-[16/10] bg-[#1a1a1a] rounded-lg shadow-2xl border-[5px] border-[#2a2a2a] overflow-hidden">
-        <div className="w-full h-3.5 bg-[#222] flex items-center gap-1 px-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-        </div>
-        <div className="bg-[#F5EEE6] h-full p-2.5">
-          <div className="flex justify-between items-center mb-1.5">
-            <span className="text-[7px] font-bold text-black">Lume</span>
-            <span className="text-[5px] text-gray-500">Shop  Collections  About</span>
-          </div>
-          <p className="text-[10px] font-black text-black leading-tight">Modern<br/>Essentials</p>
-          <p className="text-[5px] text-gray-500 mt-1">Timeless pieces for<br/>everyday living.</p>
-          <span className="inline-block mt-1 bg-[#E26D22] text-white text-[5px] px-1.5 py-0.5 rounded">Shop Now</span>
-        </div>
-      </div>
+      <img
+        src={platform.banner}
+        alt="Shopify store preview"
+        className="w-full h-full object-cover"
+        loading="lazy"
+      />
     </div>
   );
 }
 
 function CustomCodingPreview() {
+  const platform = platforms.find((p) => p.type === 'custom');
   return (
     <div className="relative w-full h-full bg-[#E8E1D8] flex items-center justify-center overflow-hidden">
-      <div className="w-[78%] max-w-[400px] aspect-[16/10] bg-[#1a1a1a] rounded-lg shadow-2xl border-[5px] border-[#2a2a2a] overflow-hidden">
-        <div className="w-full h-3.5 bg-[#222] flex items-center gap-1 px-2">
-          <span className="w-1.5 h-1.5 rounded-full bg-red-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-yellow-400" />
-          <span className="w-1.5 h-1.5 rounded-full bg-green-400" />
-        </div>
-        <div className="bg-[#0f0f10] h-full p-2.5 text-[5px] font-mono text-emerald-400">
-          <p><span className="text-purple-400">export const</span> Stack = &#123;</p>
-          <p className="pl-2">framework: <span className="text-emerald-300">'Next.js'</span>,</p>
-          <p className="pl-2">styling: <span className="text-sky-300">'Tailwind'</span>,</p>
-          <p className="pl-2">control: <span className="text-purple-300">true</span>,</p>
-          <p>&#125;;</p>
-        </div>
-      </div>
+      <img
+        src={platform.banner}
+        alt="Custom coding preview"
+        className="w-full h-full object-cover"
+        loading="lazy"
+      />
     </div>
   );
 }
@@ -278,11 +256,14 @@ export default function WebsiteDevelopmentSection() {
                   }}
                   aria-label={`${platform.title} solution card`}
                 >
-                  {/* Visual area */}
+                  {/* Visual area — yahan banner image lagayi hai */}
                   <div className={`relative w-full ${isActive ? 'h-[60%]' : 'h-[66%]'} overflow-hidden`}>
-                    {platform.type === 'wordpress' && <WordPressPreview />}
-                    {platform.type === 'shopify' && <ShopifyPreview />}
-                    {platform.type === 'custom' && <CustomCodingPreview />}
+                    <img
+                      src={platform.banner}
+                      alt={`${platform.title} banner`}
+                      className="w-full h-full object-cover"
+                      loading="lazy"
+                    />
                   </div>
 
                   {/* Footer content */}
@@ -346,11 +327,11 @@ export default function WebsiteDevelopmentSection() {
             data-st-fade
             href="#contact"
             size="none"
-            fillColor="#111111"
-            textColor="#FFFFFF"
+            fillColor="#ff4d0a"
+            textColor="#111111"
             activeTextColor="#FFFFFF"
-            borderColor="#E26D22"
-            className="w-[90vw] max-w-[420px] h-[48px] sm:h-[50px] bg-[#E26D22] font-bold text-sm sm:text-base tracking-normal shadow-[0_12px_28px_rgba(226,109,34,0.32)] hover:shadow-[0_16px_36px_rgba(226,109,34,0.45)]"
+            borderColor="#ff4d0a"
+            className="w-[90vw] max-w-[420px] h-[48px] sm:h-[50px] bg-transparent border-2 border-[#ff4d0a] font-bold text-sm sm:text-base tracking-normal shadow-[0_4px_14px_rgba(255,77,10,0.1)] hover:shadow-[0_8px_24px_rgba(255,77,10,0.3)] group"
             contentClassName="gap-3"
           >
             <span>Explore Website Solutions</span>
